@@ -18,7 +18,7 @@ function CartContent() {
   const [customerEmail, setCustomerEmail] = useState("")
   const [customerPhone, setCustomerPhone] = useState("")
   const [customerAddress, setCustomerAddress] = useState("")
-  const [vehicleModel, setVehicleModel] = useState("") // Map to "Sport / Discipline" in UI
+  const [vehicleModel, setVehicleModel] = useState("") 
 
   // Payment states
   const [cardName, setCardName] = useState("")
@@ -41,8 +41,8 @@ function CartContent() {
 
   // Calculations
   const subtotal = cart.reduce((acc, item) => acc + (item.product.price * item.quantity), 0)
-  const tax = subtotal * 0.08 // 8% sales tax
-  const shipping = subtotal > 1500 ? 0 : 150 // Free shipping over ₹1,500
+  const tax = subtotal * 0.08 
+  const shipping = subtotal > 1500 ? 0 : 150 
   const total = subtotal + tax + shipping
 
   const handleCheckoutClick = () => {
@@ -86,7 +86,7 @@ function CartContent() {
               customerEmail,
               customerPhone,
               customerAddress,
-              vehicleModel, // "Sport / Discipline"
+              vehicleModel, 
               items: cart,
               subtotal,
               tax,
@@ -118,9 +118,9 @@ function CartContent() {
   }
 
   return (
-    <div className="container" style={{ marginTop: "50px", minHeight: "65vh" }}>
+    <div className="container" style={{ marginTop: "30px", minHeight: "65vh" }}>
       {/* Checkout step visualizer */}
-      <div style={{ display: "flex", justifyContent: "center", gap: "15px", marginBottom: "50px", fontFamily: "var(--display)", fontSize: "12px", textTransform: "uppercase", letterSpacing: "1.5px", flexWrap: "wrap" }}>
+      <div style={{ display: "flex", justifyContent: "center", gap: "10px", marginBottom: "40px", fontFamily: "var(--display)", fontSize: "11px", textTransform: "uppercase", letterSpacing: "1px", flexWrap: "wrap", width: "100%" }}>
         <span style={{ fontWeight: "800", color: step === "cart" ? "var(--primary)" : "var(--muted-foreground)", borderBottom: step === "cart" ? "2px solid var(--primary)" : "none", paddingBottom: "5px" }}>1. Shopping Bag</span>
         <span style={{ color: "var(--muted-foreground)" }}>➔</span>
         <span style={{ fontWeight: "800", color: step === "checkout" ? "var(--primary)" : "var(--muted-foreground)", borderBottom: step === "checkout" ? "2px solid var(--primary)" : "none", paddingBottom: "5px" }}>2. Delivery & Payment</span>
@@ -138,7 +138,7 @@ function CartContent() {
               <Link href="/products" className="btn">Continue Showroom Browsing</Link>
             </div>
           ) : (
-            <div style={{ display: "flex", gap: "50px", flexWrap: "wrap" }}>
+            <div style={{ display: "flex", gap: "40px", flexWrap: "wrap" }}>
               {/* Cart Items list */}
               <div style={{ flex: "2 1 600px" }}>
                 <h3 style={{ fontSize: "18px", letterSpacing: "1.5px", textTransform: "uppercase", marginBottom: "25px", borderBottom: "1px solid var(--border)", paddingBottom: "10px", color: "var(--foreground)", fontStyle: "italic" }}>
@@ -146,64 +146,75 @@ function CartContent() {
                 </h3>
                 
                 {cart.map((item) => (
-                  <div key={item.product.id} style={{ display: "flex", gap: "25px", padding: "20px 0", borderBottom: "1px solid var(--border)", alignItems: "center", flexWrap: "wrap" }}>
-                    {/* Image */}
-                    <div style={{ width: "90px", height: "100px", overflow: "hidden", border: "1px solid var(--border)", borderRadius: "4px", backgroundColor: "var(--card)" }}>
+                  <div key={item.product.id} className="cart-item-card" style={{ display: "flex", gap: "20px", padding: "20px 0", borderBottom: "1px solid var(--border)", alignItems: "center", flexWrap: "wrap", width: "100%" }}>
+                    {/* Left: Image */}
+                    <div style={{ width: "80px", height: "90px", overflow: "hidden", border: "1px solid var(--border)", borderRadius: "4px", backgroundColor: "var(--card)", flexShrink: 0 }}>
                       <img src={item.product.image} alt={item.product.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                     </div>
                     
-                    {/* Name & details */}
-                    <div style={{ flex: 1, minWidth: "200px" }}>
-                      <h4 style={{ fontSize: "14px", color: "var(--foreground)", marginBottom: "5px", fontFamily: "var(--display)" }}>
+                    {/* Middle: Details & Info */}
+                    <div style={{ flex: "1 1 200px" }}>
+                      <h4 style={{ fontSize: "14px", color: "var(--foreground)", marginBottom: "4px", fontFamily: "var(--display)" }}>
                         {item.product.name}
                       </h4>
-                      <p style={{ fontSize: "11px", color: "var(--muted-foreground)", fontFamily: "var(--sans)", marginBottom: "4px" }}>SKU: {item.product.sku}</p>
+                      <p style={{ fontSize: "11px", color: "var(--muted-foreground)", fontFamily: "var(--sans)", marginBottom: "2px" }}>SKU: {item.product.sku}</p>
                       <p style={{ fontSize: "11px", color: "var(--muted-foreground)", fontFamily: "var(--sans)" }}>Brand: {item.product.brand} | Intended: {item.product.intendedUse}</p>
-                    </div>
-
-                    {/* Quantity selectors */}
-                    <div style={{ display: "flex", alignItems: "center", border: "1px solid var(--border)", borderRadius: "4px", backgroundColor: "var(--card)" }}>
-                      <button 
-                        onClick={() => updateCartQuantity(item.product.id, item.quantity - 1)}
-                        style={{ background: "none", border: "none", width: "30px", height: "35px", cursor: "pointer", color: "var(--foreground)", fontSize: "16px" }}
-                      >
-                        -
-                      </button>
-                      <span style={{ width: "30px", textAlign: "center", fontSize: "13px", fontFamily: "var(--sans)", color: "var(--foreground)", fontWeight: "700" }}>{item.quantity}</span>
-                      <button 
-                        onClick={() => updateCartQuantity(item.product.id, item.quantity + 1)}
-                        style={{ background: "none", border: "none", width: "30px", height: "35px", cursor: "pointer", color: "var(--foreground)", fontSize: "16px" }}
-                      >
-                        +
-                      </button>
-                    </div>
-
-                    {/* Item Total Price */}
-                    <div style={{ width: "100px", textAlign: "right" }}>
-                      <p style={{ fontSize: "16px", color: "var(--foreground)", fontWeight: "800", fontFamily: "var(--display)" }}>
+                      
+                      {/* Mobile Price Display */}
+                      <p className="mobile-only-price" style={{ display: "none", fontSize: "15px", color: "var(--foreground)", fontWeight: "800", fontFamily: "var(--display)", marginTop: "6px" }}>
                         ₹{(item.product.price * item.quantity).toLocaleString()}
                       </p>
                     </div>
 
-                    {/* Remove Button */}
-                    <div>
-                      <button 
-                        onClick={() => {
-                          removeFromCart(item.product.id)
-                          toast.success("Item removed from cart.")
-                        }}
-                        style={{ background: "none", border: "none", color: "var(--muted-foreground)", fontSize: "22px", cursor: "pointer", padding: "0 10px" }}
-                        title="Remove item"
-                      >
-                        ×
-                      </button>
+                    {/* Right: Actions & Controls Row */}
+                    <div className="cart-item-actions-row" style={{ display: "flex", alignItems: "center", gap: "15px", justifyContent: "space-between", width: "auto" }}>
+                      {/* Quantity selectors with 44px tap targets */}
+                      <div style={{ display: "flex", alignItems: "center", border: "1px solid var(--border)", borderRadius: "4px", backgroundColor: "var(--card)" }}>
+                        <button 
+                          type="button"
+                          onClick={() => updateCartQuantity(item.product.id, item.quantity - 1)}
+                          style={{ background: "none", border: "none", width: "40px", height: "44px", cursor: "pointer", color: "var(--foreground)", fontSize: "18px", display: "flex", alignItems: "center", justifyContent: "center" }}
+                        >
+                          -
+                        </button>
+                        <span style={{ width: "35px", textAlign: "center", fontSize: "14px", fontFamily: "var(--sans)", color: "var(--foreground)", fontWeight: "700" }}>{item.quantity}</span>
+                        <button 
+                          type="button"
+                          onClick={() => updateCartQuantity(item.product.id, item.quantity + 1)}
+                          style={{ background: "none", border: "none", width: "40px", height: "44px", cursor: "pointer", color: "var(--foreground)", fontSize: "18px", display: "flex", alignItems: "center", justifyContent: "center" }}
+                        >
+                          +
+                        </button>
+                      </div>
+
+                      {/* Desktop Price display */}
+                      <div className="desktop-only-price" style={{ width: "100px", textAlign: "right" }}>
+                        <p style={{ fontSize: "16px", color: "var(--foreground)", fontWeight: "800", fontFamily: "var(--display)" }}>
+                          ₹{(item.product.price * item.quantity).toLocaleString()}
+                        </p>
+                      </div>
+
+                      {/* Remove Button with 44px tap target */}
+                      <div>
+                        <button 
+                          type="button"
+                          onClick={() => {
+                            removeFromCart(item.product.id)
+                            toast.success("Item removed from cart.")
+                          }}
+                          style={{ background: "none", border: "none", color: "var(--muted-foreground)", fontSize: "24px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", height: "44px", width: "44px" }}
+                          title="Remove item"
+                        >
+                          ×
+                        </button>
+                      </div>
                     </div>
                   </div>
                 ))}
               </div>
 
               {/* Summary Card */}
-              <div style={{ flex: "1 1 300px", backgroundColor: "var(--card)", padding: "30px", height: "fit-content", border: "1px solid var(--border)", borderRadius: "8px" }}>
+              <div style={{ flex: "1 1 300px", backgroundColor: "var(--card)", padding: "24px", height: "fit-content", border: "1px solid var(--border)", borderRadius: "8px" }}>
                 <h3 style={{ fontSize: "16px", letterSpacing: "1.5px", textTransform: "uppercase", marginBottom: "20px", borderBottom: "1px solid var(--border)", paddingBottom: "10px", color: "var(--foreground)", fontStyle: "italic" }}>
                   Invoice Summary
                 </h3>
@@ -243,62 +254,62 @@ function CartContent() {
 
       {/* CHECKOUT STEP */}
       {step === "checkout" && (
-        <form onSubmit={handleCheckoutSubmit} style={{ display: "flex", gap: "50px", flexWrap: "wrap" }}>
+        <form onSubmit={handleCheckoutSubmit} style={{ display: "flex", gap: "40px", flexWrap: "wrap" }}>
           {/* Left: Input forms */}
-          <div style={{ flex: "2 1 600px", display: "flex", flexDirection: "column", gap: "40px" }}>
+          <div style={{ flex: "2 1 600px", display: "flex", flexDirection: "column", gap: "30px" }}>
             {/* Delivery Coordinates */}
-            <div style={{ border: "1px solid var(--border)", padding: "35px", backgroundColor: "var(--card)", borderRadius: "8px" }}>
+            <div style={{ border: "1px solid var(--border)", padding: "24px", backgroundColor: "var(--card)", borderRadius: "8px" }}>
               <h3 style={{ fontSize: "16px", letterSpacing: "1.5px", textTransform: "uppercase", marginBottom: "25px", borderBottom: "1px solid var(--border)", paddingBottom: "10px", color: "var(--foreground)", fontStyle: "italic" }}>
                 1. Delivery & Custom Fitting Verification
               </h3>
               <div style={{ display: "flex", flexDirection: "column", gap: "15px" }}>
                 <div>
                   <label style={{ display: "block", fontSize: "10px", textTransform: "uppercase", letterSpacing: "1.5px", color: "var(--muted-foreground)", marginBottom: "8px", fontWeight: "700" }}>Athlete Full Name *</label>
-                  <input type="text" value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="e.g. Gurpreet Singh" required style={{ width: "100%", padding: "10px", border: "1px solid var(--border)", borderRadius: "4px", outline: "none", fontSize: "13px", fontFamily: "var(--sans)", backgroundColor: "var(--background)", color: "var(--foreground)" }} />
+                  <input type="text" value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="e.g. Gurpreet Singh" required style={{ width: "100%", padding: "12px", border: "1px solid var(--border)", borderRadius: "4px", outline: "none", fontSize: "13px", fontFamily: "var(--sans)", backgroundColor: "var(--background)", color: "var(--foreground)", minHeight: "44px" }} />
                 </div>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px" }}>
+                <div className="checkout-form-grid">
                   <div>
                     <label style={{ display: "block", fontSize: "10px", textTransform: "uppercase", letterSpacing: "1.5px", color: "var(--muted-foreground)", marginBottom: "8px", fontWeight: "700" }}>Email Address *</label>
-                    <input type="email" value={customerEmail} onChange={(e) => setCustomerEmail(e.target.value)} placeholder="e.g. gurpreet@singh.com" required style={{ width: "100%", padding: "10px", border: "1px solid var(--border)", borderRadius: "4px", outline: "none", fontSize: "13px", fontFamily: "var(--sans)", backgroundColor: "var(--background)", color: "var(--foreground)" }} />
+                    <input type="email" value={customerEmail} onChange={(e) => setCustomerEmail(e.target.value)} placeholder="e.g. gurpreet@singh.com" required style={{ width: "100%", padding: "12px", border: "1px solid var(--border)", borderRadius: "4px", outline: "none", fontSize: "13px", fontFamily: "var(--sans)", backgroundColor: "var(--background)", color: "var(--foreground)", minHeight: "44px" }} />
                   </div>
                   <div>
                     <label style={{ display: "block", fontSize: "10px", textTransform: "uppercase", letterSpacing: "1.5px", color: "var(--muted-foreground)", marginBottom: "8px", fontWeight: "700" }}>Contact Number *</label>
-                    <input type="tel" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} placeholder="e.g. +1 617 555 0199" required style={{ width: "100%", padding: "10px", border: "1px solid var(--border)", borderRadius: "4px", outline: "none", fontSize: "13px", fontFamily: "var(--sans)", backgroundColor: "var(--background)", color: "var(--foreground)" }} />
+                    <input type="tel" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} placeholder="e.g. +91 98960 12345" required style={{ width: "100%", padding: "12px", border: "1px solid var(--border)", borderRadius: "4px", outline: "none", fontSize: "13px", fontFamily: "var(--sans)", backgroundColor: "var(--background)", color: "var(--foreground)", minHeight: "44px" }} />
                   </div>
                 </div>
                 <div>
                   <label style={{ display: "block", fontSize: "10px", textTransform: "uppercase", letterSpacing: "1.5px", color: "var(--muted-foreground)", marginBottom: "8px", fontWeight: "700" }}>Shipping Delivery Address *</label>
-                  <input type="text" value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} placeholder="e.g. 74 Beacon Street, Boston, MA" required style={{ width: "100%", padding: "10px", border: "1px solid var(--border)", borderRadius: "4px", outline: "none", fontSize: "13px", fontFamily: "var(--sans)", backgroundColor: "var(--background)", color: "var(--foreground)" }} />
+                  <input type="text" value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} placeholder="e.g. House 14, Sector 15, Panchkula, Haryana" required style={{ width: "100%", padding: "12px", border: "1px solid var(--border)", borderRadius: "4px", outline: "none", fontSize: "13px", fontFamily: "var(--sans)", backgroundColor: "var(--background)", color: "var(--foreground)", minHeight: "44px" }} />
                 </div>
                 <div>
-                  <label style={{ display: "block", fontSize: "10px", textTransform: "uppercase", letterSpacing: "1.5px", color: "var(--muted-foreground)", marginBottom: "8px", fontWeight: "700" }}>Primary Sport / Target Discipline * (For custom gear alignment verification)</label>
-                  <input type="text" value={vehicleModel} onChange={(e) => setVehicleModel(e.target.value)} placeholder="e.g. Cricket Professional Match / Marathon Long Distance" required style={{ width: "100%", padding: "10px", border: "1px solid var(--border)", borderRadius: "4px", outline: "none", fontSize: "13px", fontFamily: "var(--sans)", backgroundColor: "var(--background)", color: "var(--foreground)" }} />
+                  <label style={{ display: "block", fontSize: "10px", textTransform: "uppercase", letterSpacing: "1.5px", color: "var(--muted-foreground)", marginBottom: "8px", fontWeight: "700" }}>Primary Sport / Target Discipline * (For custom gear alignment)</label>
+                  <input type="text" value={vehicleModel} onChange={(e) => setVehicleModel(e.target.value)} placeholder="e.g. Cricket Professional Match / Marathon Long Distance" required style={{ width: "100%", padding: "12px", border: "1px solid var(--border)", borderRadius: "4px", outline: "none", fontSize: "13px", fontFamily: "var(--sans)", backgroundColor: "var(--background)", color: "var(--foreground)", minHeight: "44px" }} />
                 </div>
               </div>
             </div>
 
             {/* Payment Details */}
-            <div style={{ border: "1px solid var(--border)", padding: "35px", backgroundColor: "var(--card)", borderRadius: "8px" }}>
+            <div style={{ border: "1px solid var(--border)", padding: "24px", backgroundColor: "var(--card)", borderRadius: "8px" }}>
               <h3 style={{ fontSize: "16px", letterSpacing: "1.5px", textTransform: "uppercase", marginBottom: "25px", borderBottom: "1px solid var(--border)", paddingBottom: "10px", color: "var(--foreground)", fontStyle: "italic" }}>
                 2. Secure Card Checkout Gateway
               </h3>
               <div style={{ display: "flex", flexDirection: "column", gap: "15px" }}>
                 <div>
                   <label style={{ display: "block", fontSize: "10px", textTransform: "uppercase", letterSpacing: "1.5px", color: "var(--muted-foreground)", marginBottom: "8px", fontWeight: "700" }}>Cardholder Full Name *</label>
-                  <input type="text" value={cardName} onChange={(e) => setCardName(e.target.value)} placeholder="e.g. Gurpreet Singh" required style={{ width: "100%", padding: "10px", border: "1px solid var(--border)", borderRadius: "4px", outline: "none", fontSize: "13px", fontFamily: "var(--sans)", backgroundColor: "var(--background)", color: "var(--foreground)" }} />
+                  <input type="text" value={cardName} onChange={(e) => setCardName(e.target.value)} placeholder="e.g. Gurpreet Singh" required style={{ width: "100%", padding: "12px", border: "1px solid var(--border)", borderRadius: "4px", outline: "none", fontSize: "13px", fontFamily: "var(--sans)", backgroundColor: "var(--background)", color: "var(--foreground)", minHeight: "44px" }} />
                 </div>
                 <div>
                   <label style={{ display: "block", fontSize: "10px", textTransform: "uppercase", letterSpacing: "1.5px", color: "var(--muted-foreground)", marginBottom: "8px", fontWeight: "700" }}>Credit Card Number *</label>
-                  <input type="text" value={cardNumber} onChange={(e) => setCardNumber(e.target.value.replace(/\s?/g, ""))} placeholder="16 Digit Number" maxLength={16} required style={{ width: "100%", padding: "10px", border: "1px solid var(--border)", borderRadius: "4px", outline: "none", fontSize: "13px", fontFamily: "var(--sans)", backgroundColor: "var(--background)", color: "var(--foreground)" }} />
+                  <input type="text" value={cardNumber} onChange={(e) => setCardNumber(e.target.value.replace(/\s?/g, ""))} placeholder="16 Digit Number" maxLength={16} required style={{ width: "100%", padding: "12px", border: "1px solid var(--border)", borderRadius: "4px", outline: "none", fontSize: "13px", fontFamily: "var(--sans)", backgroundColor: "var(--background)", color: "var(--foreground)", minHeight: "44px" }} />
                 </div>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px" }}>
+                <div className="checkout-form-grid">
                   <div>
                     <label style={{ display: "block", fontSize: "10px", textTransform: "uppercase", letterSpacing: "1.5px", color: "var(--muted-foreground)", marginBottom: "8px", fontWeight: "700" }}>Card Expiration *</label>
-                    <input type="text" value={cardExpiry} onChange={(e) => setCardExpiry(e.target.value)} placeholder="MM/YY" maxLength={5} required style={{ width: "100%", padding: "10px", border: "1px solid var(--border)", borderRadius: "4px", outline: "none", fontSize: "13px", fontFamily: "var(--sans)", backgroundColor: "var(--background)", color: "var(--foreground)" }} />
+                    <input type="text" value={cardExpiry} onChange={(e) => setCardExpiry(e.target.value)} placeholder="MM/YY" maxLength={5} required style={{ width: "100%", padding: "12px", border: "1px solid var(--border)", borderRadius: "4px", outline: "none", fontSize: "13px", fontFamily: "var(--sans)", backgroundColor: "var(--background)", color: "var(--foreground)", minHeight: "44px" }} />
                   </div>
                   <div>
                     <label style={{ display: "block", fontSize: "10px", textTransform: "uppercase", letterSpacing: "1.5px", color: "var(--muted-foreground)", marginBottom: "8px", fontWeight: "700" }}>CVV Security Code *</label>
-                    <input type="password" value={cardCvv} onChange={(e) => setCardCvv(e.target.value)} placeholder="***" maxLength={3} required style={{ width: "100%", padding: "10px", border: "1px solid var(--border)", borderRadius: "4px", outline: "none", fontSize: "13px", fontFamily: "var(--sans)", backgroundColor: "var(--background)", color: "var(--foreground)" }} />
+                    <input type="password" value={cardCvv} onChange={(e) => setCardCvv(e.target.value)} placeholder="***" maxLength={3} required style={{ width: "100%", padding: "12px", border: "1px solid var(--border)", borderRadius: "4px", outline: "none", fontSize: "13px", fontFamily: "var(--sans)", backgroundColor: "var(--background)", color: "var(--foreground)", minHeight: "44px" }} />
                   </div>
                 </div>
               </div>
@@ -307,7 +318,7 @@ function CartContent() {
 
           {/* Right: Checkout Summary & submit */}
           <div style={{ flex: "1 1 300px" }}>
-            <div style={{ backgroundColor: "var(--card)", padding: "30px", border: "1px solid var(--border)", borderRadius: "8px", position: "sticky", top: "120px" }}>
+            <div style={{ backgroundColor: "var(--card)", padding: "24px", border: "1px solid var(--border)", borderRadius: "8px", position: "sticky", top: "100px" }}>
               <h3 style={{ fontSize: "16px", letterSpacing: "1.5px", textTransform: "uppercase", marginBottom: "20px", borderBottom: "1px solid var(--border)", paddingBottom: "10px", color: "var(--foreground)", fontStyle: "italic" }}>
                 Roster Invoice
               </h3>

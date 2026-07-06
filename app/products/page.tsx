@@ -6,9 +6,10 @@ import { useSearchParams } from "next/navigation"
 import { useStore, Product } from "@/lib/store-context"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
+import { toast } from "sonner"
 
 function ProductsContent() {
-  const { products, categories, wishlist, toggleWishlist, isInWishlist, isLoaded } = useStore()
+  const { products, categories, wishlist, toggleWishlist, isInWishlist, isLoaded, addToCart } = useStore()
   const searchParams = useSearchParams()
 
   const [searchQuery, setSearchQuery] = useState("")
@@ -19,6 +20,7 @@ function ProductsContent() {
   const [maxPrice, setMaxPrice] = useState<number>(20000)
   const [sortBy, setSortBy] = useState("default")
   const [wishlistOnly, setWishlistOnly] = useState(false)
+  const [isFiltersOpen, setIsFiltersOpen] = useState(false)
 
   // URL search query synchronization
   useEffect(() => {
@@ -101,9 +103,22 @@ function ProductsContent() {
         </p>
       </div>
 
+      {/* Sticky Mobile Filter Trigger Button */}
+      <div className="mobile-filter-trigger-container" style={{ display: "none", marginBottom: "25px" }}>
+        <button 
+          type="button"
+          onClick={() => setIsFiltersOpen(true)}
+          className="btn"
+          style={{ width: "100%", height: "46px", display: "flex", gap: "8px", textTransform: "uppercase", letterSpacing: "1.5px", fontSize: "11px", fontWeight: "800" }}
+        >
+          Filters & Sort ({sortedProducts.length} items)
+        </button>
+      </div>
+
       <div style={{ display: "flex", gap: "40px", flexWrap: "wrap" }}>
-        {/* Sidebar Filters */}
-        <aside style={{ flex: "1 1 280px", minWidth: "250px", borderRight: "1px solid var(--border)", paddingRight: "30px", paddingBottom: "30px" }}>
+        
+        {/* Sidebar Filters (Hidden on Mobile) */}
+        <aside className="desktop-filters-sidebar" style={{ flex: "1 1 280px", minWidth: "250px", borderRight: "1px solid var(--border)", paddingRight: "30px", paddingBottom: "30px" }}>
           {/* Active Filters / Reset */}
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "25px" }}>
             <h4 style={{ fontSize: "14px", textTransform: "uppercase", letterSpacing: "1.5px", color: "var(--foreground)" }}>Filters</h4>
@@ -356,7 +371,7 @@ function ProductsContent() {
             <p style={{ fontSize: "13px", color: "var(--muted-foreground)", fontFamily: "var(--sans)", fontWeight: "500" }}>
               Showing {sortedProducts.length} athletes gear products
             </p>
-            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <div className="desktop-nav" style={{ display: "flex", alignItems: "center", gap: "10px" }}>
               <label style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "1px", color: "var(--muted-foreground)", fontWeight: "700" }}>Sort By</label>
               <select 
                 value={sortBy} 
@@ -394,7 +409,7 @@ function ProductsContent() {
                   setSelectedBrand("all")
                   setSelectedUse("all")
                   setMinRating(0)
-                  setMaxPrice(1000)
+                  setMaxPrice(20000)
                   setSortBy("default")
                   setWishlistOnly(false)
                   window.history.pushState({}, "", "/products")
@@ -427,6 +442,7 @@ function ProductsContent() {
                           <img 
                             src={product.image} 
                             alt={product.name} 
+                            loading="lazy"
                           />
                           <div style={{
                             position: "absolute",
@@ -473,9 +489,23 @@ function ProductsContent() {
                         </div>
                       </div>
                       <div style={{ textAlign: "center", marginTop: "15px" }}>
-                        <p className="product-price">
+                        <p className="product-price" style={{ marginBottom: "12px" }}>
                           ₹{product.price.toLocaleString()}
                         </p>
+                        
+                        {/* Direct Add to Cart Action */}
+                        <button
+                          className="card-add-to-cart-btn"
+                          onClick={(e) => {
+                            e.preventDefault()
+                            e.stopPropagation()
+                            addToCart(product, 1)
+                            toast.success(`${product.name} added to cart.`)
+                          }}
+                          style={{ minHeight: "44px" }}
+                        >
+                          Add to Cart
+                        </button>
                       </div>
                     </Link>
                   </div>
@@ -484,6 +514,216 @@ function ProductsContent() {
             </div>
           )}
         </main>
+      </div>
+
+      {/* Bottom Sheet Filter Panel for Mobile */}
+      <div className={`bottom-sheet-overlay ${isFiltersOpen ? "open" : ""}`} onClick={() => setIsFiltersOpen(false)} />
+      <div className={`bottom-sheet ${isFiltersOpen ? "open" : ""}`}>
+        <div className="bottom-sheet-handle" onClick={() => setIsFiltersOpen(false)} />
+        <div className="bottom-sheet-header">
+          <h3 style={{ fontFamily: "var(--display)", fontSize: "16px", fontStyle: "italic", textTransform: "uppercase" }}>Filters & Sorting</h3>
+          <button onClick={() => setIsFiltersOpen(false)} style={{ background: "none", border: "none", fontSize: "20px", cursor: "pointer", color: "var(--foreground)" }}>×</button>
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+          {/* Active Filter Stats */}
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <span style={{ fontSize: "12px", color: "var(--muted-foreground)" }}>
+              {sortedProducts.length} items matching
+            </span>
+            {(searchQuery || selectedCategory !== "all" || selectedBrand !== "all" || selectedUse !== "all" || minRating > 0 || maxPrice < 20000 || wishlistOnly) && (
+              <button 
+                onClick={() => {
+                  setSearchQuery("")
+                  setSelectedCategory("all")
+                  setSelectedBrand("all")
+                  setSelectedUse("all")
+                  setMinRating(0)
+                  setMaxPrice(20000)
+                  setSortBy("default")
+                  setWishlistOnly(false)
+                }}
+                style={{ background: "none", border: "none", fontSize: "11px", textTransform: "uppercase", letterSpacing: "1px", color: "var(--primary)", cursor: "pointer", fontWeight: "700" }}
+              >
+                Reset All
+              </button>
+            )}
+          </div>
+
+          {/* Sort selection */}
+          <div>
+            <label style={{ display: "block", fontSize: "10px", textTransform: "uppercase", letterSpacing: "1px", color: "var(--muted-foreground)", marginBottom: "8px", fontWeight: "700" }}>Sort By</label>
+            <select 
+              value={sortBy} 
+              onChange={(e) => setSortBy(e.target.value)}
+              style={{
+                width: "100%",
+                border: "1px solid var(--border)",
+                borderRadius: "4px",
+                padding: "10px",
+                fontSize: "13px",
+                fontFamily: "var(--sans)",
+                backgroundColor: "var(--background)",
+                color: "var(--foreground)"
+              }}
+            >
+              <option value="default">Default Vault Order</option>
+              <option value="price-low">Price: Low to High</option>
+              <option value="price-high">Price: High to Low</option>
+              <option value="rating-high">Rating: Highest Rated</option>
+              <option value="name-asc">Alphabetical: A to Z</option>
+              <option value="name-desc">Alphabetical: Z to A</option>
+            </select>
+          </div>
+
+          {/* Keyword Search */}
+          <div>
+            <label style={{ display: "block", fontSize: "10px", textTransform: "uppercase", letterSpacing: "1px", color: "var(--muted-foreground)", marginBottom: "8px", fontWeight: "700" }}>Search Keywords</label>
+            <input 
+              type="text" 
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="e.g. Willow, Shoes..."
+              style={{
+                width: "100%",
+                padding: "10px",
+                border: "1px solid var(--border)",
+                borderRadius: "4px",
+                outline: "none",
+                fontSize: "13px",
+                fontFamily: "var(--sans)",
+                backgroundColor: "var(--background)",
+                color: "var(--foreground)"
+              }}
+            />
+          </div>
+
+          {/* Wishlist filter button */}
+          <div>
+            <button
+              onClick={() => setWishlistOnly(!wishlistOnly)}
+              style={{
+                width: "100%",
+                padding: "10px",
+                background: wishlistOnly ? "var(--primary)" : "var(--muted)",
+                color: wishlistOnly ? "#ffffff" : "var(--foreground)",
+                border: "1px solid var(--border)",
+                borderRadius: "4px",
+                fontSize: "11px",
+                fontWeight: "700",
+                textTransform: "uppercase",
+                letterSpacing: "1.5px",
+                cursor: "pointer"
+              }}
+            >
+              {wishlistOnly ? "Showing Saved ♥" : "Filter by Wishlist ♡"}
+            </button>
+          </div>
+
+          {/* Categories Selector */}
+          <div>
+            <h5 style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "1px", marginBottom: "8px", color: "var(--foreground)" }}>Discipline</h5>
+            <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+              <button 
+                onClick={() => setSelectedCategory("all")}
+                style={{
+                  background: selectedCategory === "all" ? "var(--primary)" : "var(--muted)",
+                  border: "1px solid var(--border)",
+                  borderRadius: "4px",
+                  padding: "6px 12px",
+                  fontSize: "12px",
+                  color: selectedCategory === "all" ? "#fff" : "var(--foreground)",
+                  cursor: "pointer"
+                }}
+              >
+                All
+              </button>
+              {categories.map(cat => (
+                <button 
+                  key={cat.id}
+                  onClick={() => setSelectedCategory(cat.name)}
+                  style={{
+                    background: selectedCategory === cat.name ? "var(--primary)" : "var(--muted)",
+                    border: "1px solid var(--border)",
+                    borderRadius: "4px",
+                    padding: "6px 12px",
+                    fontSize: "12px",
+                    color: selectedCategory === cat.name ? "#fff" : "var(--foreground)",
+                    cursor: "pointer"
+                  }}
+                >
+                  {cat.name}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Brands Selector */}
+          <div>
+            <h5 style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "1px", marginBottom: "8px", color: "var(--foreground)" }}>Manufacturer</h5>
+            <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+              <button 
+                onClick={() => setSelectedBrand("all")}
+                style={{
+                  background: selectedBrand === "all" ? "var(--primary)" : "var(--muted)",
+                  border: "1px solid var(--border)",
+                  borderRadius: "4px",
+                  padding: "6px 12px",
+                  fontSize: "12px",
+                  color: selectedBrand === "all" ? "#fff" : "var(--foreground)",
+                  cursor: "pointer"
+                }}
+              >
+                All Brands
+              </button>
+              {brands.map(brand => (
+                <button 
+                  key={brand}
+                  onClick={() => setSelectedBrand(brand)}
+                  style={{
+                    background: selectedBrand === brand ? "var(--primary)" : "var(--muted)",
+                    border: "1px solid var(--border)",
+                    borderRadius: "4px",
+                    padding: "6px 12px",
+                    fontSize: "12px",
+                    color: selectedBrand === brand ? "#fff" : "var(--foreground)",
+                    cursor: "pointer"
+                  }}
+                >
+                  {brand}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Price Range Slider */}
+          <div>
+            <h5 style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "1px", marginBottom: "8px", color: "var(--foreground)" }}>Max Price</h5>
+            <input 
+              type="range" 
+              min="0" 
+              max="20000" 
+              step="500"
+              value={maxPrice}
+              onChange={(e) => setMaxPrice(Number(e.target.value))}
+              style={{ width: "100%", accentColor: "var(--primary)", cursor: "pointer" }}
+            />
+            <div style={{ display: "flex", justifyContent: "space-between", marginTop: "5px", fontSize: "11px" }}>
+              <span>₹0</span>
+              <span style={{ color: "var(--primary)", fontWeight: "700" }}>Under ₹{maxPrice.toLocaleString()}</span>
+              <span>₹20k+</span>
+            </div>
+          </div>
+
+          <button 
+            type="button"
+            onClick={() => setIsFiltersOpen(false)}
+            className="btn"
+            style={{ width: "100%", marginTop: "15px", height: "46px" }}
+          >
+            Apply & Close
+          </button>
+        </div>
       </div>
     </div>
   )

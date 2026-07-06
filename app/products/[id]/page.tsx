@@ -131,9 +131,9 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   return (
     <>
       <Header />
-      <div className="container" style={{ marginTop: "40px" }}>
+      <div className="container detail-body-padding" style={{ marginTop: "40px" }}>
         {/* Breadcrumbs */}
-        <div style={{ display: "flex", gap: "10px", fontSize: "11px", textTransform: "uppercase", letterSpacing: "1.5px", color: "var(--muted-foreground)", marginBottom: "30px", fontFamily: "var(--sans)", fontWeight: "600" }}>
+        <div style={{ display: "flex", gap: "10px", fontSize: "11px", textTransform: "uppercase", letterSpacing: "1.5px", color: "var(--muted-foreground)", marginBottom: "30px", fontFamily: "var(--sans)", fontWeight: "600", flexWrap: "wrap" }}>
           <Link href="/" style={{ textDecoration: "none", color: "inherit" }}>Home</Link>
           <span>/</span>
           <Link href="/products" style={{ textDecoration: "none", color: "inherit" }}>Showroom</Link>
@@ -144,11 +144,11 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
         </div>
 
         {/* Main Product Details Grid */}
-        <div style={{ display: "flex", gap: "50px", flexWrap: "wrap", marginBottom: "80px" }}>
+        <div style={{ display: "flex", gap: "30px", flexWrap: "wrap", marginBottom: "60px" }}>
           {/* Left Column: Image Gallery */}
-          <div style={{ flex: "1 1 500px", maxWidth: "600px" }}>
+          <div style={{ flex: "1 1 400px", maxWidth: "600px", width: "100%" }}>
             {/* Primary Viewport */}
-            <div style={{ width: "100%", height: "500px", overflow: "hidden", border: "1px solid var(--border)", borderRadius: "8px", backgroundColor: "var(--card)", marginBottom: "15px", position: "relative" }}>
+            <div style={{ width: "100%", height: "450px", overflow: "hidden", border: "1px solid var(--border)", borderRadius: "8px", backgroundColor: "var(--card)", marginBottom: "15px", position: "relative" }}>
               <img 
                 src={activeImage || product.image} 
                 alt={product.name} 
@@ -172,15 +172,15 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                 </div>
               )}
             </div>
-            {/* Thumbnails list */}
-            <div style={{ display: "flex", gap: "12px" }}>
+            {/* Thumbnails list (scrolls horizontally on touch devices) */}
+            <div style={{ display: "flex", gap: "12px", overflowX: "auto", paddingBottom: "8px", scrollbarWidth: "none" }}>
               {galleryImages.map((img, idx) => (
                 <button
                   key={idx}
                   onClick={() => setActiveImage(img)}
                   style={{
-                    flex: "0 0 90px",
-                    height: "90px",
+                    flex: "0 0 80px",
+                    height: "80px",
                     border: activeImage === img ? "2px solid var(--primary)" : "1px solid var(--border)",
                     borderRadius: "4px",
                     overflow: "hidden",
@@ -197,10 +197,10 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
           </div>
 
           {/* Right Column: Specifications & Actions */}
-          <div style={{ flex: "1 1 450px", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+          <div style={{ flex: "1 1 400px", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
             <div>
               {/* Brand and Category Pills */}
-              <div style={{ display: "flex", gap: "10px", alignItems: "center", marginBottom: "20px" }}>
+              <div style={{ display: "flex", gap: "10px", alignItems: "center", marginBottom: "15px" }}>
                 <span style={{
                   fontSize: "9px",
                   fontWeight: "800",
@@ -231,7 +231,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
               {/* Title */}
               <h1 style={{
-                fontSize: "32px",
+                fontSize: "28px",
                 lineHeight: "1.2",
                 marginBottom: "12px",
                 color: "var(--foreground)",
@@ -241,7 +241,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               </h1>
 
               {/* Ratings Summary */}
-              <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "20px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "15px" }}>
                 {renderStars(product.rating)}
                 <span style={{ fontSize: "12px", color: "var(--muted-foreground)", fontFamily: "var(--sans)", fontWeight: "500" }}>
                   ({mockReviewSummary.total} reviews)
@@ -250,10 +250,10 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
               {/* Price */}
               <p style={{
-                fontSize: "28px",
+                fontSize: "24px",
                 fontWeight: "900",
                 color: "var(--primary)",
-                marginBottom: "25px",
+                marginBottom: "20px",
                 borderBottom: "1px solid var(--border)",
                 paddingBottom: "15px",
                 fontFamily: "var(--display)"
@@ -262,7 +262,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               </p>
 
               {/* SKU & Stock */}
-              <div style={{ display: "flex", gap: "30px", fontSize: "12px", fontFamily: "var(--sans)", color: "var(--muted-foreground)", marginBottom: "25px", fontWeight: "500" }}>
+              <div style={{ display: "flex", gap: "20px", fontSize: "12px", fontFamily: "var(--sans)", color: "var(--muted-foreground)", marginBottom: "20px", fontWeight: "500", flexWrap: "wrap" }}>
                 <span><strong>SKU:</strong> {product.sku}</span>
                 <span>
                   <strong>Inventory:</strong>{" "}
@@ -278,29 +278,29 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               <p style={{
                 fontSize: "14px",
                 color: "var(--muted-foreground)",
-                lineHeight: "1.8",
-                marginBottom: "35px",
+                lineHeight: "1.7",
+                marginBottom: "25px",
                 fontFamily: "var(--sans)"
               }}>
                 {product.description}
               </p>
 
-              {/* Add to Cart / Buy Now / Wishlist Actions */}
+              {/* Add to Cart / Buy Now / Wishlist Actions (Desktop display mainly) */}
               {product.stock > 0 ? (
-                <div style={{ display: "flex", flexDirection: "column", gap: "15px", marginBottom: "35px" }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: "15px", marginBottom: "25px" }}>
                   <div style={{ display: "flex", gap: "15px", alignItems: "center" }}>
                     {/* Quantity selectors */}
                     <div style={{ display: "flex", alignItems: "center", border: "1px solid var(--border)", borderRadius: "4px", height: "48px", backgroundColor: "var(--card)" }}>
                       <button 
                         onClick={() => setQuantity(q => Math.max(1, q - 1))}
-                        style={{ background: "none", border: "none", width: "40px", height: "100%", cursor: "pointer", fontSize: "16px", color: "var(--foreground)" }}
+                        style={{ background: "none", border: "none", width: "40px", height: "100%", cursor: "pointer", fontSize: "16px", color: "var(--foreground)", display: "flex", alignItems: "center", justifyContent: "center" }}
                       >
                         -
                       </button>
                       <span style={{ width: "40px", textAlign: "center", fontSize: "14px", fontWeight: "700", fontFamily: "var(--sans)", color: "var(--foreground)" }}>{quantity}</span>
                       <button 
                         onClick={() => setQuantity(q => Math.min(product.stock, q + 1))}
-                        style={{ background: "none", border: "none", width: "40px", height: "100%", cursor: "pointer", fontSize: "16px", color: "var(--foreground)" }}
+                        style={{ background: "none", border: "none", width: "40px", height: "100%", cursor: "pointer", fontSize: "16px", color: "var(--foreground)", display: "flex", alignItems: "center", justifyContent: "center" }}
                       >
                         +
                       </button>
@@ -351,7 +351,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                   </button>
                 </div>
               ) : (
-                <div style={{ marginBottom: "35px" }}>
+                <div style={{ marginBottom: "25px" }}>
                   <Link 
                     href={`/contact?subject=Bespoke+Inquiry:+${encodeURIComponent(product.name)}&message=I+would+like+to+inquire+about+the+availability+and+lead+time+for+the+product:+${encodeURIComponent(product.name)}+(SKU:+${product.sku}).`}
                     className="btn" 
@@ -373,7 +373,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
         </div>
 
         {/* Specifications Tab */}
-        <div style={{ marginBottom: "80px" }}>
+        <div style={{ marginBottom: "60px" }}>
           <h3 style={{ fontSize: "18px", letterSpacing: "1.5px", textTransform: "uppercase", marginBottom: "20px", borderBottom: "2px solid var(--primary)", paddingBottom: "10px", color: "var(--foreground)", fontStyle: "italic" }}>
             Technical Specifications
           </h3>
@@ -381,7 +381,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px", fontFamily: "var(--sans)" }}>
               <tbody>
                 <tr style={{ borderBottom: "1px solid var(--border)" }}>
-                  <td style={{ padding: "14px 15px", fontWeight: "700", width: "250px", color: "var(--muted-foreground)" }}>Manufacturer Brand</td>
+                  <td style={{ padding: "14px 15px", fontWeight: "700", width: "220px", color: "var(--muted-foreground)" }}>Manufacturer Brand</td>
                   <td style={{ padding: "14px 15px", color: "var(--foreground)", fontWeight: "600" }}>{product.brand}</td>
                 </tr>
                 <tr style={{ borderBottom: "1px solid var(--border)" }}>
@@ -393,7 +393,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                   <td style={{ padding: "14px 15px", color: "var(--foreground)", fontWeight: "600" }}>{product.material}</td>
                 </tr>
                 <tr style={{ borderBottom: "1px solid var(--border)" }}>
-                  <td style={{ padding: "14px 15px", fontWeight: "700", color: "var(--muted-foreground)" }}>Official Dimensions / Sizing</td>
+                  <td style={{ padding: "14px 15px", fontWeight: "700", color: "var(--muted-foreground)" }}>Official Sizing</td>
                   <td style={{ padding: "14px 15px", color: "var(--foreground)", fontWeight: "600" }}>{product.dimensions}</td>
                 </tr>
                 <tr style={{ borderBottom: "1px solid var(--border)" }}>
@@ -401,7 +401,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                   <td style={{ padding: "14px 15px", color: "var(--foreground)", fontWeight: "600" }}>{product.weight}</td>
                 </tr>
                 <tr style={{ borderBottom: "1px solid var(--border)" }}>
-                  <td style={{ padding: "14px 15px", fontWeight: "700", color: "var(--muted-foreground)" }}>Apex Warranty Cover</td>
+                  <td style={{ padding: "14px 15px", fontWeight: "700", color: "var(--muted-foreground)" }}>Warranty Cover</td>
                   <td style={{ padding: "14px 15px", color: "var(--foreground)", fontWeight: "600" }}>{product.warranty}</td>
                 </tr>
               </tbody>
@@ -410,19 +410,19 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
         </div>
 
         {/* Reviews Section */}
-        <div style={{ marginBottom: "80px" }}>
+        <div style={{ marginBottom: "60px" }}>
           <h3 style={{ fontSize: "18px", letterSpacing: "1.5px", textTransform: "uppercase", marginBottom: "30px", borderBottom: "2px solid var(--primary)", paddingBottom: "10px", color: "var(--foreground)", fontStyle: "italic" }}>
             Customer Feedback & Reviews
           </h3>
-          <div style={{ display: "flex", gap: "40px", flexWrap: "wrap", marginBottom: "40px" }}>
+          <div style={{ display: "flex", gap: "30px", flexWrap: "wrap", marginBottom: "35px" }}>
             {/* Left Block: Star Averages */}
-            <div style={{ flex: "1 1 200px", padding: "20px", border: "1px solid var(--border)", borderRadius: "8px", backgroundColor: "var(--card)", textAlign: "center" }}>
-              <h4 style={{ fontSize: "48px", color: "var(--foreground)", marginBottom: "5px", fontFamily: "var(--display)" }}>{product.rating}</h4>
+            <div style={{ flex: "1 1 180px", padding: "20px", border: "1px solid var(--border)", borderRadius: "8px", backgroundColor: "var(--card)", textAlign: "center" }}>
+              <h4 style={{ fontSize: "44px", color: "var(--foreground)", marginBottom: "5px", fontFamily: "var(--display)" }}>{product.rating}</h4>
               <div style={{ display: "flex", justifyContent: "center", marginBottom: "10px" }}>{renderStars(product.rating, "18px")}</div>
               <p style={{ fontSize: "12px", color: "var(--muted-foreground)", fontFamily: "var(--sans)" }}>Based on {mockReviewSummary.total} reviews</p>
             </div>
             {/* Right Block: Star distribution progress bars */}
-            <div style={{ flex: "2 1 400px", display: "flex", flexDirection: "column", gap: "10px" }}>
+            <div style={{ flex: "2 1 350px", display: "flex", flexDirection: "column", gap: "10px" }}>
               {mockReviewSummary.distribution.map(dist => (
                 <div key={dist.stars} style={{ display: "flex", alignItems: "center", gap: "15px", fontSize: "12px", fontFamily: "var(--sans)", fontWeight: "600" }}>
                   <span style={{ width: "50px", color: "var(--foreground)" }}>{dist.stars} Star</span>
@@ -440,7 +440,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
           <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
             {defaultReviews.map((rev, idx) => (
               <div key={idx} style={{ padding: "20px", border: "1px solid var(--border)", borderRadius: "6px", backgroundColor: "var(--card)" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px", flexWrap: "wrap", gap: "10px" }}>
                   <div>
                     <h5 style={{ fontSize: "14px", color: "var(--foreground)", marginBottom: "3px" }}>{rev.reviewer}</h5>
                     {renderStars(rev.rating)}
@@ -459,11 +459,11 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
             <h3 style={{ fontSize: "18px", letterSpacing: "1.5px", textTransform: "uppercase", textAlign: "center", marginBottom: "40px", fontStyle: "italic" }}>
               Related Gear You May Need
             </h3>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "30px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: "30px" }}>
               {relatedProducts.map(rel => (
                 <Link href={`/products/${rel.id}`} key={rel.id} style={{ textDecoration: "none", color: "inherit" }}>
                   <div className="product-card" style={{ textAlign: "center" }}>
-                    <div style={{ width: "100%", height: "260px", overflow: "hidden", marginBottom: "15px", borderRadius: "6px" }}>
+                    <div style={{ width: "100%", height: "240px", overflow: "hidden", marginBottom: "15px", borderRadius: "6px" }}>
                       <img src={rel.image} alt={rel.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                     </div>
                     <h4 style={{ fontSize: "14px", fontFamily: "var(--display)", minHeight: "36px", display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -482,6 +482,35 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
           </div>
         )}
       </div>
+
+      {/* Sticky Bottom Actions Bar for mobile viewports */}
+      {product.stock > 0 && (
+        <div className="sticky-detail-bar">
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            <span style={{ fontSize: "9px", color: "var(--muted-foreground)", textTransform: "uppercase", fontWeight: "800", letterSpacing: "0.5px" }}>Price</span>
+            <span style={{ fontSize: "18px", fontWeight: "900", color: "var(--primary)", fontFamily: "var(--display)" }}>₹{product.price.toLocaleString()}</span>
+          </div>
+          <div style={{ display: "flex", gap: "10px", flex: 1, justifyContent: "flex-end" }}>
+            <button 
+              type="button"
+              onClick={handleAddToCart}
+              className="btn btn-secondary"
+              style={{ height: "44px", flex: 1, padding: 0, fontSize: "10px", fontWeight: "800" }}
+            >
+              Add to Bag
+            </button>
+            <button 
+              type="button"
+              onClick={handleBuyNow}
+              className="btn"
+              style={{ height: "44px", flex: 1, padding: 0, fontSize: "10px", fontWeight: "800" }}
+            >
+              Buy Now
+            </button>
+          </div>
+        </div>
+      )}
+
       <Footer />
     </>
   )

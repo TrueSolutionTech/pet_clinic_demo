@@ -66,7 +66,7 @@ function OrdersContent() {
   }
 
   return (
-    <div className="container" style={{ marginTop: "50px", minHeight: "65vh" }}>
+    <div className="container" style={{ marginTop: "30px", minHeight: "65vh" }}>
       {/* Title */}
       <div className="section-title">
         <h2>Athlete Dashboard</h2>
@@ -75,13 +75,13 @@ function OrdersContent() {
         </p>
       </div>
 
-      <div style={{ display: "flex", gap: "40px", flexWrap: "wrap" }}>
+      <div style={{ display: "flex", gap: "30px", flexWrap: "wrap" }}>
         
         {/* Left Columns: Profile details & list selector */}
-        <div style={{ flex: "1 1 320px", display: "flex", flexDirection: "column", gap: "30px" }}>
+        <div style={{ flex: "1 1 300px", display: "flex", flexDirection: "column", gap: "25px" }}>
           
           {/* Athlete Profile details */}
-          <div style={{ border: "1px solid var(--border)", padding: "30px", backgroundColor: "var(--card)", borderRadius: "8px" }}>
+          <div style={{ border: "1px solid var(--border)", padding: "24px", backgroundColor: "var(--card)", borderRadius: "8px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "15px", marginBottom: "20px" }}>
               {/* Profile image placeholder initials */}
               <div style={{
@@ -139,7 +139,7 @@ function OrdersContent() {
           </div>
 
           {/* Search box input */}
-          <div style={{ border: "1px solid var(--border)", padding: "30px", backgroundColor: "var(--card)", borderRadius: "8px" }}>
+          <div style={{ border: "1px solid var(--border)", padding: "24px", backgroundColor: "var(--card)", borderRadius: "8px" }}>
             <h3 style={{ fontSize: "14px", letterSpacing: "1px", textTransform: "uppercase", marginBottom: "15px", fontStyle: "italic", color: "var(--foreground)" }}>
               Search Order ID
             </h3>
@@ -159,7 +159,8 @@ function OrdersContent() {
                   fontFamily: "var(--sans)",
                   backgroundColor: "var(--background)",
                   color: "var(--foreground)",
-                  marginBottom: "15px"
+                  marginBottom: "15px",
+                  minHeight: "44px"
                 }}
               />
               <button type="submit" className="btn" style={{ width: "100%", padding: "12px 0", fontSize: "11px" }}>
@@ -169,7 +170,7 @@ function OrdersContent() {
           </div>
 
           {/* Past Orders List */}
-          <div style={{ border: "1px solid var(--border)", padding: "30px", backgroundColor: "var(--card)", borderRadius: "8px" }}>
+          <div style={{ border: "1px solid var(--border)", padding: "24px", backgroundColor: "var(--card)", borderRadius: "8px" }}>
             <h3 style={{ fontSize: "14px", letterSpacing: "1px", textTransform: "uppercase", marginBottom: "20px", borderBottom: "1px solid var(--border)", paddingBottom: "10px", color: "var(--foreground)", fontStyle: "italic" }}>
               Order History
             </h3>
@@ -212,9 +213,9 @@ function OrdersContent() {
         <div style={{ flex: "2 1 500px" }}>
           {searched ? (
             activeOrder ? (
-              <div style={{ border: "1px solid var(--border)", padding: "40px", backgroundColor: "var(--card)", borderRadius: "8px" }}>
+              <div style={{ border: "1px solid var(--border)", padding: "30px 24px", backgroundColor: "var(--card)", borderRadius: "8px" }}>
                 {/* Header info */}
-                <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", borderBottom: "1px solid var(--border)", paddingBottom: "20px", marginBottom: "35px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", borderBottom: "1px solid var(--border)", paddingBottom: "20px", marginBottom: "35px", gap: "15px" }}>
                   <div>
                     <h3 style={{ fontSize: "18px", textTransform: "uppercase", letterSpacing: "1px", marginBottom: "5px", color: "var(--foreground)" }}>
                       Track Status: <span style={{ color: "var(--primary)" }}>{activeOrder.status}</span>
@@ -227,10 +228,9 @@ function OrdersContent() {
                   </div>
                 </div>
 
-                {/* Progress bar timeline */}
-                <div style={{ marginBottom: "50px", overflowX: "auto" }}>
+                {/* Horizontal Timeline (Desktop Only) */}
+                <div className="desktop-only-timeline" style={{ marginBottom: "50px", overflowX: "auto" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", position: "relative", marginBottom: "15px", minWidth: "500px" }}>
-                    {/* Connecting line background */}
                     <div style={{
                       position: "absolute",
                       top: "15px",
@@ -240,7 +240,6 @@ function OrdersContent() {
                       backgroundColor: "var(--border)",
                       zIndex: 1
                     }} />
-                    {/* Active line foreground */}
                     <div style={{
                       position: "absolute",
                       top: "15px",
@@ -258,7 +257,6 @@ function OrdersContent() {
                       
                       return (
                         <div key={idx} style={{ textAlign: "center", zIndex: 3, width: "15%", position: "relative" }}>
-                          {/* Dot indicator */}
                           <div style={{
                             width: "32px",
                             height: "32px",
@@ -277,7 +275,6 @@ function OrdersContent() {
                             {isCompleted ? "✓" : idx + 1}
                           </div>
                           
-                          {/* Labels */}
                           <p style={{
                             fontSize: "10px",
                             fontWeight: "800",
@@ -292,6 +289,46 @@ function OrdersContent() {
                           <p style={{ fontSize: "9px", color: "var(--muted-foreground)", fontFamily: "var(--sans)", lineHeight: "1.2" }}>
                             {step.desc}
                           </p>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+
+                {/* Vertical Timeline (Mobile Only) */}
+                <div className="mobile-only-timeline" style={{ marginBottom: "40px" }}>
+                  <div className="orders-timeline-vertical">
+                    {/* Active vertical line path height updated dynamically */}
+                    <div className="orders-timeline-vertical-active" style={{ 
+                      height: `${((getStepProgress(activeOrder.status) - 1) / 4) * 88}%`,
+                      maxHeight: "95%"
+                    }} />
+                    
+                    {stepsList.map((step, idx) => {
+                      const isCompleted = idx + 1 < getStepProgress(activeOrder.status)
+                      const isActive = idx + 1 === getStepProgress(activeOrder.status)
+                      
+                      return (
+                        <div key={idx} className="orders-timeline-step-vertical">
+                          <div className={`orders-timeline-step-vertical-dot ${isCompleted ? "completed" : ""} ${isActive ? "active" : ""}`}>
+                            {isCompleted ? "✓" : idx + 1}
+                          </div>
+                          <div>
+                            <p style={{
+                              fontSize: "12px",
+                              fontWeight: "800",
+                              color: isActive || isCompleted ? "var(--foreground)" : "var(--muted-foreground)",
+                              textTransform: "uppercase",
+                              letterSpacing: "0.5px",
+                              fontFamily: "var(--display)",
+                              marginBottom: "2px"
+                            }}>
+                              {step.label}
+                            </p>
+                            <p style={{ fontSize: "11px", color: "var(--muted-foreground)", fontFamily: "var(--sans)", lineHeight: "1.2" }}>
+                              {step.desc}
+                            </p>
+                          </div>
                         </div>
                       )
                     })}
@@ -320,28 +357,30 @@ function OrdersContent() {
                   <h4 style={{ fontSize: "14px", textTransform: "uppercase", letterSpacing: "1px", marginBottom: "15px", borderBottom: "1px solid var(--border)", paddingBottom: "8px", color: "var(--foreground)", fontStyle: "italic" }}>
                     Invoiced Gear Summary
                   </h4>
-                  <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12px", fontFamily: "var(--sans)", textAlign: "left" }}>
-                    <thead>
-                      <tr style={{ borderBottom: "1px solid var(--border)", color: "var(--muted-foreground)", textTransform: "uppercase", letterSpacing: "0.5px" }}>
-                        <th style={{ padding: "8px 0" }}>Apex Equipment Item</th>
-                        <th style={{ padding: "8px 0", textAlign: "center" }}>Qty</th>
-                        <th style={{ padding: "8px 0", textAlign: "right" }}>Unit Price</th>
-                        <th style={{ padding: "8px 0", textAlign: "right" }}>Subtotal</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {activeOrder.items.map((item, idx) => (
-                        <tr key={idx} style={{ borderBottom: "1px solid var(--border)" }}>
-                          <td style={{ padding: "12px 0", fontWeight: "600", color: "var(--foreground)" }}>
-                            {item.product.name} (SKU: {item.product.sku})
-                          </td>
-                          <td style={{ padding: "12px 0", textAlign: "center", color: "var(--foreground)" }}>{item.quantity}</td>
-                          <td style={{ padding: "12px 0", textAlign: "right", color: "var(--foreground)" }}>₹{item.product.price.toLocaleString()}</td>
-                          <td style={{ padding: "12px 0", textAlign: "right", color: "var(--foreground)", fontWeight: "700" }}>₹{(item.product.price * item.quantity).toLocaleString()}</td>
+                  <div style={{ overflowX: "auto" }}>
+                    <table style={{ width: "100%", minWidth: "450px", borderCollapse: "collapse", fontSize: "12px", fontFamily: "var(--sans)", textAlign: "left" }}>
+                      <thead>
+                        <tr style={{ borderBottom: "1px solid var(--border)", color: "var(--muted-foreground)", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+                          <th style={{ padding: "8px 0" }}>Apex Equipment Item</th>
+                          <th style={{ padding: "8px 0", textAlign: "center" }}>Qty</th>
+                          <th style={{ padding: "8px 0", textAlign: "right" }}>Unit Price</th>
+                          <th style={{ padding: "8px 0", textAlign: "right" }}>Subtotal</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {activeOrder.items.map((item, idx) => (
+                          <tr key={idx} style={{ borderBottom: "1px solid var(--border)" }}>
+                            <td style={{ padding: "12px 0", fontWeight: "600", color: "var(--foreground)" }}>
+                              {item.product.name} (SKU: {item.product.sku})
+                            </td>
+                            <td style={{ padding: "12px 0", textAlign: "center", color: "var(--foreground)" }}>{item.quantity}</td>
+                            <td style={{ padding: "12px 0", textAlign: "right", color: "var(--foreground)" }}>₹{item.product.price.toLocaleString()}</td>
+                            <td style={{ padding: "12px 0", textAlign: "right", color: "var(--foreground)", fontWeight: "700" }}>₹{(item.product.price * item.quantity).toLocaleString()}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
             ) : (

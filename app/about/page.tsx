@@ -50,7 +50,7 @@ export default function AboutPage() {
         </div>
 
         {/* Pillars of Quality */}
-        <div style={{ padding: "50px", backgroundColor: "var(--grey-light)", marginBottom: "80px", textAlign: "center", borderRadius: "8px", border: "1px solid var(--border)" }}>
+        <div style={{ padding: "30px 20px", backgroundColor: "var(--grey-light)", marginBottom: "80px", textAlign: "center", borderRadius: "8px", border: "1px solid var(--border)" }}>
           <h3 style={{ fontSize: "20px", letterSpacing: "2px", textTransform: "uppercase", marginBottom: "40px", fontStyle: "italic", color: "var(--foreground)" }}>
             Our Four Pillars of Performance
           </h3>

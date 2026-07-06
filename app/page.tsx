@@ -5,9 +5,10 @@ import Link from "next/link"
 import { useStore } from "@/lib/store-context"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
+import { toast } from "sonner"
 
 export default function Home() {
-  const { products, categories, websiteContent, toggleWishlist, isInWishlist, isLoaded } = useStore()
+  const { products, categories, websiteContent, toggleWishlist, isInWishlist, isLoaded, addToCart } = useStore()
 
   // Find featured products
   const featuredProducts = products.filter(p => p.featured).slice(0, 4)
@@ -29,7 +30,7 @@ export default function Home() {
       if (i <= floor) {
         stars.push(<span key={i} style={{ color: "var(--accent)", fontSize: "14px" }}>★</span>)
       } else if (i - 0.5 <= rating) {
-        stars.push(<span key={i} style={{ color: "var(--accent)", fontSize: "14px" }}>★</span>) // simple half representation or full for simplicity
+        stars.push(<span key={i} style={{ color: "var(--accent)", fontSize: "14px" }}>★</span>) 
       } else {
         stars.push(<span key={i} style={{ color: "#444", fontSize: "14px" }}>☆</span>)
       }
@@ -44,7 +45,7 @@ export default function Home() {
       {/* Hero Banner Section */}
       <section className="hero">
         <img
-          src="https://images.unsplash.com/photo-1517649763962-0c623066013b?q=80&w=2000" // Premium energetic sports track
+          src="https://images.unsplash.com/photo-1517649763962-0c623066013b?q=80&w=2000" 
           alt="Apex Athletics Run Track"
           className="hero-img"
         />
@@ -73,24 +74,25 @@ export default function Home() {
           </p>
         </div>
 
-        {/* Category Grid */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "25px", marginBottom: "80px" }}>
+        {/* Category Grid / Slider on Mobile */}
+        <div className="mobile-category-slider" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "25px", marginBottom: "80px" }}>
           {categories.map((cat, idx) => {
-            // Category images mapping
+            // Category images mapping with local assets for Football and Cricket
             const catImages: Record<string, string> = {
-              "Football": "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?q=80&w=600",
-              "Cricket": "https://images.unsplash.com/photo-1531415080290-bc98545ab3ef?q=80&w=600",
+              "Football": "/football.webp",
+              "Cricket": "/cricket.webp",
               "Gym & Fitness": "https://images.unsplash.com/photo-1586401100295-7a8096fd231a?q=80&w=600",
               "Running": "https://images.unsplash.com/photo-1486218119243-13883505764c?q=80&w=600",
               "Basketball": "https://images.unsplash.com/photo-1546519638-68e109498ffc?q=80&w=600"
             }
 
             return (
-              <Link href={`/products?category=${encodeURIComponent(cat.name)}`} key={cat.id} style={{ textDecoration: "none", color: "inherit" }}>
+              <Link href={`/products?category=${encodeURIComponent(cat.name)}`} key={cat.id} style={{ textDecoration: "none", color: "inherit" }} className="mobile-category-item">
                 <div className="product-card" style={{ padding: "10px", height: "300px", position: "relative", overflow: "hidden", display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>
                   <img 
                     src={catImages[cat.name] || "https://images.unsplash.com/photo-1517649763962-0c623066013b?q=80&w=600"} 
                     alt={cat.name} 
+                    loading="lazy"
                     style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", zIndex: 1, filter: "brightness(0.65)", transition: "transform 0.5s ease" }}
                   />
                   <div style={{ zIndex: 2, position: "relative", padding: "15px", background: "linear-gradient(to top, rgba(0,0,0,0.9), transparent)" }}>
@@ -135,43 +137,62 @@ export default function Home() {
                   {isWish ? "♥" : "♡"}
                 </button>
 
-                <Link href={`/products/${product.id}`} style={{ textDecoration: "none", color: "inherit", display: "block" }}>
-                  <div className="product-image-container">
-                    <img 
-                      src={product.image} 
-                      alt={product.name} 
-                      className="product-img"
-                    />
-                    <div style={{
-                      position: "absolute",
-                      top: "15px",
-                      left: "15px",
-                      backgroundColor: "var(--primary)",
-                      color: "#ffffff",
-                      fontSize: "9px",
-                      fontWeight: "800",
-                      textTransform: "uppercase",
-                      padding: "4px 8px",
-                      borderRadius: "2px",
-                      letterSpacing: "1px",
-                      zIndex: 5
-                    }}>
-                      {product.brand}
+                <Link href={`/products/${product.id}`} style={{ textDecoration: "none", color: "inherit", display: "flex", flexDirection: "column", height: "100%", justifyContent: "space-between" }}>
+                  <div>
+                    <div className="product-image-container">
+                      <img 
+                        src={product.image} 
+                        alt={product.name} 
+                        className="product-img"
+                        loading="lazy"
+                      />
+                      <div style={{
+                        position: "absolute",
+                        top: "15px",
+                        left: "15px",
+                        backgroundColor: "var(--primary)",
+                        color: "#ffffff",
+                        fontSize: "9px",
+                        fontWeight: "800",
+                        textTransform: "uppercase",
+                        padding: "4px 8px",
+                        borderRadius: "2px",
+                        letterSpacing: "1px",
+                        zIndex: 5
+                      }}>
+                        {product.brand}
+                      </div>
+                    </div>
+                    <div className="product-info" style={{ textAlign: "center" }}>
+                      <h3 style={{ fontSize: "16px", fontFamily: "var(--display)", minHeight: "45px", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                        {product.name}
+                      </h3>
+                      <div style={{ margin: "5px 0 10px" }}>
+                        {renderStars(product.rating)}
+                      </div>
+                      <p style={{ fontSize: "12px", color: "var(--muted-foreground)", marginBottom: "10px", textTransform: "uppercase", letterSpacing: "1px", fontFamily: "var(--sans)" }}>
+                        {product.intendedUse}
+                      </p>
                     </div>
                   </div>
-                  <div className="product-info" style={{ textAlign: "center" }}>
-                    <h3 style={{ fontSize: "16px", fontFamily: "var(--display)", minHeight: "45px", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                      {product.name}
-                    </h3>
-                    <div style={{ margin: "5px 0 10px" }}>
-                      {renderStars(product.rating)}
-                    </div>
-                    <p style={{ fontSize: "12px", color: "var(--muted-foreground)", marginBottom: "10px", textTransform: "uppercase", letterSpacing: "1px", fontFamily: "var(--sans)" }}>
-                      {product.intendedUse}
-                    </p>
-                    <p className="product-price">
+                  <div style={{ textAlign: "center", marginTop: "auto" }}>
+                    <p className="product-price" style={{ marginBottom: "15px" }}>
                       ₹{product.price.toLocaleString()}
                     </p>
+                    
+                    {/* Add to Cart button */}
+                    <button
+                      className="card-add-to-cart-btn"
+                      onClick={(e) => {
+                        e.preventDefault()
+                        e.stopPropagation()
+                        addToCart(product, 1)
+                        toast.success(`${product.name} added to cart.`)
+                      }}
+                      style={{ minHeight: "44px" }}
+                    >
+                      Add to Cart
+                    </button>
                   </div>
                 </Link>
               </div>
@@ -192,8 +213,9 @@ export default function Home() {
           <div className="feature-block">
             <div className="feature-image">
               <img 
-                src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=1200" // Carbon Fiber / Shoe technology
+                src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=1200" 
                 alt="Elite Performance Tech Materials" 
+                loading="lazy"
               />
             </div>
             <div className="feature-text">
@@ -215,8 +237,9 @@ export default function Home() {
           <div className="feature-block" style={{ flexDirection: "row-reverse" }}>
             <div className="feature-image">
               <img 
-                src="https://images.unsplash.com/photo-1531415080290-bc98545ab3ef?q=80&w=1200" // Teams / cricket bats setup
+                src="https://images.unsplash.com/photo-1531415080290-bc98545ab3ef?q=80&w=1200" 
                 alt="Bespoke Athletic Gear Specifications" 
+                loading="lazy"
               />
             </div>
             <div className="feature-text">
@@ -236,3 +259,4 @@ export default function Home() {
     </>
   )
 }
+
