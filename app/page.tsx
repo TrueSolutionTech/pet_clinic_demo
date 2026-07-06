@@ -7,158 +7,225 @@ import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 
 export default function Home() {
-  const { products, websiteContent, isLoaded } = useStore()
+  const { products, categories, websiteContent, toggleWishlist, isInWishlist, isLoaded } = useStore()
 
   // Find featured products
-  const featuredProducts = products.filter(p => p.featured).slice(0, 3)
-  // If no featured products, display first 3
-  const displayProducts = featuredProducts.length > 0 ? featuredProducts : products.slice(0, 3)
+  const featuredProducts = products.filter(p => p.featured).slice(0, 4)
+  const displayProducts = featuredProducts.length > 0 ? featuredProducts : products.slice(0, 4)
 
   if (!isLoaded) {
     return (
       <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100vh", fontFamily: "var(--sans)", color: "#777" }}>
-        Loading Babji Radiator Maison...
+        Loading Apex Athletics Vault...
       </div>
     )
+  }
+
+  // Draw star ratings helper
+  const renderStars = (rating: number) => {
+    const stars = []
+    const floor = Math.floor(rating)
+    for (let i = 1; i <= 5; i++) {
+      if (i <= floor) {
+        stars.push(<span key={i} style={{ color: "var(--accent)", fontSize: "14px" }}>★</span>)
+      } else if (i - 0.5 <= rating) {
+        stars.push(<span key={i} style={{ color: "var(--accent)", fontSize: "14px" }}>★</span>) // simple half representation or full for simplicity
+      } else {
+        stars.push(<span key={i} style={{ color: "#444", fontSize: "14px" }}>☆</span>)
+      }
+    }
+    return <span style={{ display: "flex", gap: "2px", justifyContent: "center" }}>{stars} <span style={{ fontSize: "11px", color: "var(--muted-foreground)", marginLeft: "5px", fontFamily: "var(--sans)" }}>({rating})</span></span>
   }
 
   return (
     <>
       <Header />
 
-      {/* Hero Section */}
-      <section className="hero" style={{ height: "750px", position: "relative", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", marginBottom: "80px" }}>
+      {/* Hero Banner Section */}
+      <section className="hero">
         <img
-          src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=2000" // Premium metal/forge texture representing radiator craftsman
-          alt="Babji Radiator Workshop"
+          src="https://images.unsplash.com/photo-1517649763962-0c623066013b?q=80&w=2000" // Premium energetic sports track
+          alt="Apex Athletics Run Track"
           className="hero-img"
-          style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", objectFit: "cover", zIndex: -1, filter: "brightness(0.75)" }}
         />
-        <div className="hero-content reveal" style={{ textAlign: "center", backgroundColor: "rgba(255, 255, 255, 0.95)", padding: "60px 80px", maxWidth: "700px", boxShadow: "0 20px 40px rgba(0,0,0,0.15)" }}>
-          <p style={{ fontSize: "11px", letterSpacing: "3px", textTransform: "uppercase", color: "var(--black)", marginBottom: "15px", fontWeight: "600" }}>
+        <div className="hero-content reveal">
+          <p className="subtitle">
             {websiteContent.heroSubtitle}
           </p>
-          <h1 style={{ fontSize: "36px", marginBottom: "20px", fontFamily: "var(--serif)", letterSpacing: "6px", lineHeight: "1.3" }}>
+          <h1 style={{ fontFamily: "var(--display)", letterSpacing: "1px" }}>
             {websiteContent.heroTitle}
           </h1>
-          <p style={{ fontSize: "13px", lineHeight: "1.8", color: "#555", marginBottom: "30px" }}>
+          <p style={{ fontSize: "14px", lineHeight: "1.8", color: "#e4e4e7", marginBottom: "35px", maxWidth: "600px", margin: "0 auto 30px", fontFamily: "var(--sans)" }}>
             {websiteContent.heroDescription}
           </p>
-          <Link href="/products" className="btn" style={{ fontSize: "11px", letterSpacing: "2px" }}>
-            Discover The Assemblies
+          <Link href="/products" className="btn">
+            Explore Equipment Vault
           </Link>
         </div>
       </section>
 
-      {/* Featured Collection Grid */}
-      <div className="container" id="collection" style={{ marginTop: "40px" }}>
-        <div className="section-title" style={{ textAlign: "center", marginBottom: "60px" }}>
-          <h2 style={{ fontSize: "28px", letterSpacing: "4px", position: "relative", display: "inline-block", paddingBottom: "15px" }}>
-            The Signature Series
-          </h2>
-          <p style={{ fontFamily: "var(--sans)", fontSize: "12px", color: "#666", textTransform: "uppercase", letterSpacing: "1px", marginTop: "10px" }}>
-            High-Performance Copper-Brass Assemblies
+      {/* Featured Categories Section */}
+      <div className="container" style={{ marginTop: "60px" }}>
+        <div className="section-title">
+          <h2>Featured Disciplines</h2>
+          <p style={{ fontFamily: "var(--sans)", fontSize: "12px", color: "var(--muted-foreground)", textTransform: "uppercase", letterSpacing: "1.5px", marginTop: "10px" }}>
+            Select your discipline for engineered gear support
           </p>
         </div>
 
-        <div className="product-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "40px" }}>
-          {displayProducts.map((product) => (
-            <Link href={`/products/${product.id}`} key={product.id} style={{ textDecoration: "none", color: "inherit" }}>
-              <div className="product-card" style={{
-                position: "relative",
-                padding: "20px",
-                transition: "0.5s cubic-bezier(0.165, 0.84, 0.44, 1)",
-                backgroundColor: "var(--white)",
-                border: "1px solid #f0f0f0"
-              }}>
-                <div className="product-image-container" style={{ width: "100%", height: "380px", overflow: "hidden", marginBottom: "20px", position: "relative", backgroundColor: "#fcfcfc" }}>
+        {/* Category Grid */}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "25px", marginBottom: "80px" }}>
+          {categories.map((cat, idx) => {
+            // Category images mapping
+            const catImages: Record<string, string> = {
+              "Football": "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?q=80&w=600",
+              "Cricket": "https://images.unsplash.com/photo-1531415080290-bc98545ab3ef?q=80&w=600",
+              "Gym & Fitness": "https://images.unsplash.com/photo-1586401100295-7a8096fd231a?q=80&w=600",
+              "Running": "https://images.unsplash.com/photo-1486218119243-13883505764c?q=80&w=600",
+              "Basketball": "https://images.unsplash.com/photo-1546519638-68e109498ffc?q=80&w=600"
+            }
+
+            return (
+              <Link href={`/products?category=${encodeURIComponent(cat.name)}`} key={cat.id} style={{ textDecoration: "none", color: "inherit" }}>
+                <div className="product-card" style={{ padding: "10px", height: "300px", position: "relative", overflow: "hidden", display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>
                   <img 
-                    src={product.image} 
-                    alt={product.name} 
-                    style={{ width: "100%", height: "100%", objectFit: "cover", transition: "transform 0.8s" }}
-                    className="product-img"
+                    src={catImages[cat.name] || "https://images.unsplash.com/photo-1517649763962-0c623066013b?q=80&w=600"} 
+                    alt={cat.name} 
+                    style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", zIndex: 1, filter: "brightness(0.65)", transition: "transform 0.5s ease" }}
                   />
-                  <div style={{
-                    position: "absolute",
-                    top: "15px",
-                    left: "15px",
-                    backgroundColor: "var(--black)",
-                    color: "var(--white)",
-                    fontSize: "9px",
-                    textTransform: "uppercase",
-                    padding: "4px 8px",
-                    letterSpacing: "1px"
-                  }}>
-                    {product.fitment}
+                  <div style={{ zIndex: 2, position: "relative", padding: "15px", background: "linear-gradient(to top, rgba(0,0,0,0.9), transparent)" }}>
+                    <h3 style={{ fontSize: "20px", color: "#ffffff", letterSpacing: "1px", fontStyle: "italic", marginBottom: "5px" }}>
+                      {cat.name}
+                    </h3>
+                    <p style={{ fontSize: "10px", color: "#d4d4d8", fontFamily: "var(--sans)", lineHeight: "1.4" }}>
+                      {cat.description}
+                    </p>
                   </div>
                 </div>
-                <div className="product-info" style={{ textAlign: "center" }}>
-                  <h3 style={{ fontSize: "14px", letterSpacing: "2px", fontFamily: "var(--serif)", marginBottom: "8px", fontWeight: "400", textTransform: "uppercase", minHeight: "42px", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                    {product.name}
-                  </h3>
-                  <p style={{ fontSize: "12px", color: "#888", marginBottom: "5px", textTransform: "uppercase", letterSpacing: "1px" }}>{product.material}</p>
-                  <p className="product-price" style={{ fontSize: "14px", fontFamily: "var(--sans)", color: "var(--black)", fontWeight: "500" }}>
-                    ${product.price.toLocaleString()}
-                  </p>
-                </div>
+              </Link>
+            )
+          })}
+        </div>
+      </div>
+
+      {/* Trending / Featured Products Section */}
+      <div className="container" id="trending" style={{ marginTop: "40px" }}>
+        <div className="section-title">
+          <h2>Trending Gear</h2>
+          <p style={{ fontFamily: "var(--sans)", fontSize: "12px", color: "var(--muted-foreground)", textTransform: "uppercase", letterSpacing: "1.5px", marginTop: "10px" }}>
+            The absolute standard in training & competition
+          </p>
+        </div>
+
+        {/* Product Cards */}
+        <div className="product-grid">
+          {displayProducts.map((product) => {
+            const isWish = isInWishlist(product.id)
+            return (
+              <div className="product-card" key={product.id}>
+                {/* Wishlist Button Toggle */}
+                <button 
+                  className="wishlist-btn" 
+                  onClick={() => {
+                    toggleWishlist(product.id)
+                  }}
+                  title={isWish ? "Remove from wishlist" : "Add to wishlist"}
+                  style={{ color: isWish ? "var(--primary)" : "#ffffff" }}
+                >
+                  {isWish ? "♥" : "♡"}
+                </button>
+
+                <Link href={`/products/${product.id}`} style={{ textDecoration: "none", color: "inherit", display: "block" }}>
+                  <div className="product-image-container">
+                    <img 
+                      src={product.image} 
+                      alt={product.name} 
+                      className="product-img"
+                    />
+                    <div style={{
+                      position: "absolute",
+                      top: "15px",
+                      left: "15px",
+                      backgroundColor: "var(--primary)",
+                      color: "#ffffff",
+                      fontSize: "9px",
+                      fontWeight: "800",
+                      textTransform: "uppercase",
+                      padding: "4px 8px",
+                      borderRadius: "2px",
+                      letterSpacing: "1px",
+                      zIndex: 5
+                    }}>
+                      {product.brand}
+                    </div>
+                  </div>
+                  <div className="product-info" style={{ textAlign: "center" }}>
+                    <h3 style={{ fontSize: "16px", fontFamily: "var(--display)", minHeight: "45px", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                      {product.name}
+                    </h3>
+                    <div style={{ margin: "5px 0 10px" }}>
+                      {renderStars(product.rating)}
+                    </div>
+                    <p style={{ fontSize: "12px", color: "var(--muted-foreground)", marginBottom: "10px", textTransform: "uppercase", letterSpacing: "1px", fontFamily: "var(--sans)" }}>
+                      {product.intendedUse}
+                    </p>
+                    <p className="product-price">
+                      ₹{product.price.toLocaleString()}
+                    </p>
+                  </div>
+                </Link>
               </div>
-            </Link>
-          ))}
+            )
+          })}
         </div>
         
         <div style={{ textAlign: "center", marginTop: "50px" }}>
-          <Link href="/products" className="btn" style={{ background: "transparent", border: "1px solid var(--black)", color: "var(--black)", fontSize: "11px", letterSpacing: "2px" }}>
-            View All Radiators
+          <Link href="/products" className="btn btn-secondary">
+            View All Equipment Vault
           </Link>
         </div>
       </div>
 
-      {/* Story Section */}
-      <section className="story-section" style={{ padding: "80px 0", backgroundColor: "#fafafa", marginTop: "100px" }}>
+      {/* Brand Technology / Materials Section */}
+      <section style={{ backgroundColor: "var(--grey-light)", marginTop: "100px" }}>
         <div className="container">
-          <div className="feature-block" style={{ display: "flex", alignItems: "center", gap: "60px", flexWrap: "wrap" }}>
-            <div className="feature-image" style={{ flex: "1 1 450px", height: "500px" }}>
+          <div className="feature-block">
+            <div className="feature-image">
               <img 
-                src="https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?q=80&w=1200" // Metal lathe/welding workshop representation
-                alt="Radiator Hand-Soldering Craftsmanship" 
-                style={{ width: "100%", height: "100%", objectFit: "cover", border: "1px solid #ddd" }}
+                src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=1200" // Carbon Fiber / Shoe technology
+                alt="Elite Performance Tech Materials" 
               />
             </div>
-            <div className="feature-text" style={{ flex: "1 1 450px", padding: "20px" }}>
-              <h2 style={{ fontSize: "30px", marginBottom: "25px", fontFamily: "var(--serif)", textTransform: "none", fontStyle: "italic", letterSpacing: "1px" }}>
-                &quot;Quality is not an option; it is the core of our assembly.&quot;
-              </h2>
-              <p style={{ fontSize: "14px", color: "#555", lineHeight: "2", marginBottom: "30px" }}>
-                Each Babji Radiator assembly is built using high-grade copper and brass, hand-soldered by master technicians with decades of specialized experience. Every unit is subjected to rigorous double-stage pressure testing (up to 40 PSI) to guarantee zero leakage and extreme durability under the heavy vibration of tractors and heavy commercial cargo vehicles.
+            <div className="feature-text">
+              <h2>Carbon Plated Propulsion</h2>
+              <p>
+                Our flagship road racing footwear is fitted with military-grade carbon fiber composite sheets mapped exactly to foot curvature. Combined with PEBA energy-return cushioning foams, our footwear stores kinetic impact energy and releases it at toe-off, springing you forward for a 4% performance reduction in cardiac and calf exhaustion.
               </p>
-              <Link href="/about" className="btn" style={{ background: "transparent", color: "var(--black)", border: "1px solid var(--black)", fontSize: "11px", letterSpacing: "2px" }}>
-                Our Heritage
+              <Link href="/about" className="btn btn-secondary">
+                Our Tech Specs
               </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Bespoke Core Rebuilding Service */}
-      <section style={{ padding: "100px 0", backgroundColor: "var(--white)" }}>
+      {/* Team Customization section */}
+      <section style={{ backgroundColor: "var(--background)" }}>
         <div className="container">
-          <div className="feature-block" style={{ display: "flex", alignItems: "center", gap: "60px", flexWrap: "wrap", flexDirection: "row-reverse" }}>
-            <div className="feature-image" style={{ flex: "1 1 450px", height: "500px" }}>
+          <div className="feature-block" style={{ flexDirection: "row-reverse" }}>
+            <div className="feature-image">
               <img 
-                src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?q=80&w=1200" // Close up mechanical core layout
-                alt="Bespoke Radiator Custom Design" 
-                style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                src="https://images.unsplash.com/photo-1531415080290-bc98545ab3ef?q=80&w=1200" // Teams / cricket bats setup
+                alt="Bespoke Athletic Gear Specifications" 
               />
             </div>
-            <div className="feature-text" style={{ flex: "1 1 450px", padding: "20px" }}>
-              <h2 style={{ fontSize: "28px", textTransform: "uppercase", letterSpacing: "3px", fontFamily: "var(--serif)", marginBottom: "25px", fontStyle: "normal" }}>
-                Bespoke Rebuilding
-              </h2>
-              <p style={{ fontSize: "14px", color: "#555", lineHeight: "2", marginBottom: "30px" }}>
-                Do you have a vintage farming tractor or an imported commercial flatbed truck with a hard-to-find cooling setup? Our custom engineering shop specializes in re-coring and tank reconstitution. We construct cooling assemblies to your exact custom drawing or physical template.
+            <div className="feature-text">
+              <h2>Bespoke Team Fitment</h2>
+              <p>
+                Do you lead a club academy, varsity squad, or training franchise? Apex Athletics runs an in-house custom carving and sizing shop. We manufacture bats custom-tailored to handle weight preferences, stitch custom grip arrangements, and deliver bulk gear bundles with club emblem decals. Get professional specifications crafted directly for your roster.
               </p>
-              <Link href="/contact?subject=Bespoke+Radiator+Customization+Inquiry" className="btn" style={{ fontSize: "11px", letterSpacing: "2px" }}>
-                Inquire Now
+              <Link href="/contact?subject=Bespoke+Team+Customization+Inquiry" className="btn">
+                Initiate Team Request
               </Link>
             </div>
           </div>

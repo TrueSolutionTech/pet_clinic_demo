@@ -12,13 +12,15 @@ export interface Product {
   description: string
   image: string
   material: string
-  fitment: "Tractor" | "Truck" | "Other"
-  modelFit: string
-  rows: number
+  brand: string // replaces fitment
+  intendedUse: string // replaces modelFit
+  rating: number // replaces rows
   dimensions: string
   weight: string
   warranty: string
   featured: boolean
+  gallery?: string[]
+  reviews?: { reviewer: string; rating: number; date: string; comment: string }[]
 }
 
 export interface Category {
@@ -38,12 +40,12 @@ export interface Order {
   customerEmail: string
   customerPhone: string
   customerAddress: string
-  vehicleModel: string
+  vehicleModel: string // Map to "Sport / Discipline" in UI
   items: CartItem[]
   subtotal: number
   tax: number
   total: number
-  status: "Placed" | "Assembly" | "Testing" | "Shipped" | "Delivered"
+  status: "Placed" | "Processing" | "Dispatched" | "Out for Delivery" | "Delivered"
   paymentMethod: string
   paymentReference: string
   paymentStatus: "Pending" | "Paid" | "Failed"
@@ -81,6 +83,7 @@ interface StoreContextType {
   cart: CartItem[]
   orders: Order[]
   inquiries: Inquiry[]
+  wishlist: string[]
   websiteContent: WebsiteContent
   addProduct: (product: Omit<Product, "id">) => void
   updateProduct: (id: string, product: Partial<Product>) => void
@@ -97,6 +100,8 @@ interface StoreContextType {
   submitInquiry: (inquiry: Omit<Inquiry, "id" | "createdAt" | "status">) => void
   resolveInquiry: (id: string, notes?: string) => void
   updateWebsiteContent: (content: Partial<WebsiteContent>) => void
+  toggleWishlist: (productId: string) => void
+  isInWishlist: (productId: string) => boolean
   isLoaded: boolean
 }
 
@@ -105,173 +110,237 @@ const StoreContext = createContext<StoreContextType | undefined>(undefined)
 const DEFAULT_PRODUCTS: Product[] = [
   {
     id: "prod-1",
-    name: "Mahindra Tractor Heavy-Duty Radiator Assembly",
-    price: 280,
-    sku: "RAD-MAH-575",
-    category: "Tractor Radiators",
-    stock: 12,
-    description: "Premium heavy-duty copper-brass radiator designed for Mahindra 575 DI and 585 DI tractors. Features flat fin design to minimize dust clogging during intense farming operations.",
-    image: "https://cpimg.tistatic.com/07434921/b/4/Mahindra-Arjun-Tractor-Radiator.jpg", // Tractor/farming representation
-    material: "Copper-Brass",
-    fitment: "Tractor",
-    modelFit: "Mahindra 575 DI, 585 DI, 575 XP Plus",
-    rows: 3,
-    dimensions: "450 x 420 x 48 mm",
-    weight: "8.2 kg",
-    warranty: "12 Months",
-    featured: true
+    name: "Apex Strike Pro Football (Size 5)",
+    price: 2499,
+    sku: "FB-STRK-05",
+    category: "Football",
+    stock: 25,
+    description: "Premium thermo-bonded match soccer ball engineered for elite-level play. Features a textured cover for excellent grip and aerodynamic stability. Retains high structural shape under all weather conditions.",
+    image: "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?q=80&w=800",
+    material: "Thermo-Bonded Polyurethane",
+    brand: "Apex",
+    intendedUse: "Professional Match Play",
+    rating: 4.8,
+    dimensions: "22cm Diameter (Size 5)",
+    weight: "430 grams",
+    warranty: "12 Months Shape & Stitching Guarantee",
+    featured: true,
+    gallery: [
+      "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?q=80&w=800",
+      "https://images.unsplash.com/photo-1543351611-58f69d7c1781?q=80&w=800",
+      "https://images.unsplash.com/photo-1518063319789-7217e6706b04?q=80&w=800"
+    ],
+    reviews: [
+      { reviewer: "Amit M.", rating: 5, date: "2026-06-15", comment: "Outstanding ball. The trajectory is clean and the textured grip is great even in the rain." },
+      { reviewer: "Suresh T.", rating: 4, date: "2026-06-20", comment: "Perfect weight. Feels premium and responsive off the foot." }
+    ]
   },
   {
     id: "prod-2",
-    name: "John Deere Premium Aluminum-Core Radiator",
-    price: 320,
-    sku: "RAD-JD-5050",
-    category: "Tractor Radiators",
-    stock: 8,
-    description: "High-efficiency aluminum core radiator with heavy-duty glass-reinforced plastic tanks. Tailored for John Deere 5050D and 5310 tractor models to maximize heat dissipation in tropical climates.",
-    image: "https://images.unsplash.com/photo-1595246140625-573b715d11dc?q=80&w=800", // Tractor working in field
-    material: "Aluminum Core",
-    fitment: "Tractor",
-    modelFit: "John Deere 5050D, 5310, 5210 GearPro",
-    rows: 3,
-    dimensions: "480 x 440 x 40 mm",
-    weight: "6.5 kg",
-    warranty: "12 Months",
-    featured: true
+    name: "Predator Carbon Fiber Shin Guards",
+    price: 999,
+    sku: "FB-PRD-CSG",
+    category: "Football",
+    stock: 15,
+    description: "Ultra-lightweight and highly protective carbon fiber plates backed by soft, shock-absorbing EVA foam. Anatomically shaped for a secure fit that fits seamlessly under socks without bulk.",
+    image: "https://images.unsplash.com/photo-1518063319789-7217e6706b04?q=80&w=800",
+    material: "Carbon Fiber Shell & EVA Foam",
+    brand: "Predator",
+    intendedUse: "Competition & Heavy Training",
+    rating: 4.7,
+    dimensions: "18cm Height x 9cm Width",
+    weight: "90 grams per guard",
+    warranty: "6 Months Structural Warranty",
+    featured: false,
+    gallery: [
+      "https://images.unsplash.com/photo-1518063319789-7217e6706b04?q=80&w=800"
+    ],
+    reviews: [
+      { reviewer: "Jose R.", rating: 5, date: "2026-05-12", comment: "Literally cannot feel them on my legs, but they protect against hard tackles perfectly." }
+    ]
   },
   {
     id: "prod-3",
-    name: "Swaraj Tractor Copper-Brass Core Assembly",
-    price: 290,
-    sku: "RAD-SWA-744",
-    category: "Tractor Radiators",
-    stock: 15,
-    description: "Complete radiator assembly with top and bottom copper tanks, hand-soldered core. Highly durable build designed for Swaraj 744 FE and 855 FE series under heavy load applications.",
-    image: "https://rtp.imgix.net/products/213968/224671/NOR211182-1-45870__60921.1719862365.jpg?auto=compress,format&w=608",
-    material: "Copper-Brass",
-    fitment: "Tractor",
-    modelFit: "Swaraj 744 FE, 855 FE, 742 XT",
-    rows: 3,
-    dimensions: "460 x 430 x 48 mm",
-    weight: "8.8 kg",
-    warranty: "12 Months",
-    featured: false
+    name: "Apex Sovereign Grade-1 Willow Cricket Bat",
+    price: 14999,
+    sku: "CR-SOV-G1",
+    category: "Cricket",
+    stock: 8,
+    description: "Individually selected and handcrafted from premium Grade-1 English Willow. Features massive edges, a mid-to-low sweet spot, and an exquisite feather-light pickup for aggressive boundary hitting.",
+    image: "https://images.unsplash.com/photo-1531415080290-bc98545ab3ef?q=80&w=800",
+    material: "Grade-1 English Willow",
+    brand: "Apex",
+    intendedUse: "Professional First-Class Matches",
+    rating: 4.9,
+    dimensions: "85cm length (Short Handle)",
+    weight: "2 lbs 9 oz",
+    warranty: "12 Months Handle Warranty",
+    featured: true,
+    gallery: [
+      "https://images.unsplash.com/photo-1531415080290-bc98545ab3ef?q=80&w=800",
+      "https://images.unsplash.com/photo-1607962837359-5e7eaf562642?q=80&w=800"
+    ],
+    reviews: [
+      { reviewer: "Rohit S.", rating: 5, date: "2026-06-25", comment: "Simply majestic. The ping off this willow is absolute magic. Very balanced sweet spot." },
+      { reviewer: "Virat K.", rating: 5, date: "2026-06-28", comment: "A work of art. Well worth the price for serious batsmen." }
+    ]
   },
   {
     id: "prod-4",
-    name: "Tata Signa Truck Heavy-Duty Radiator Assembly",
-    price: 650,
-    sku: "RAD-TATA-SIGNA",
-    category: "Truck Radiators",
-    stock: 5,
-    description: "Heavy-duty 4-row radiator assembly designed for Tata Signa and LPT multi-axle freight trucks. Built with premium reinforced copper fins for maximum mechanical strength and high heat exchange.",
-    image: "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?q=80&w=800", // Truck on highway
-    material: "Copper-Brass",
-    fitment: "Truck",
-    modelFit: "Tata Signa 2823, LPT 1613, LPT 2518",
-    rows: 4,
-    dimensions: "720 x 650 x 56 mm",
-    weight: "16.5 kg",
-    warranty: "12 Months",
-    featured: true
+    name: "Pulse Flex-Armor Protective Pads",
+    price: 2999,
+    sku: "CR-FLX-PAD",
+    category: "Cricket",
+    stock: 12,
+    description: "Premium leg guards featuring high-density foam rods, reinforced fiber shield inserts, and a dual-wing design for complete calf protection. Wide padded straps for all-day comfort.",
+    image: "https://images.unsplash.com/photo-1607962837359-5e7eaf562642?q=80&w=800",
+    material: "Polyurethane, HD Foam, Kevlar Lining",
+    brand: "Pulse",
+    intendedUse: "Hard-Ball Practice & Club Tournaments",
+    rating: 4.5,
+    dimensions: "64cm Knee height",
+    weight: "1.6 kg per pair",
+    warranty: "6 Months Wear & Tear Warranty",
+    featured: false,
+    gallery: [
+      "https://images.unsplash.com/photo-1607962837359-5e7eaf562642?q=80&w=800"
+    ],
+    reviews: [
+      { reviewer: "Nikhil P.", rating: 4, date: "2026-04-18", comment: "Comfortable straps, doesn't shift when running between wickets." }
+    ]
   },
   {
     id: "prod-5",
-    name: "Ashok Leyland Cargo Heavy Copper Core",
-    price: 580,
-    sku: "RAD-AL-DOST",
-    category: "Truck Radiators",
-    stock: 9,
-    description: "4-row copper core radiator assembly for commercial Ashok Leyland truck series. Superior solder-coating ensures rust resistance and long operating life under intense dusty logistics paths.",
-    image: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?q=80&w=800", // Warehouse and logistics truck
-    material: "Copper-Brass",
-    fitment: "Truck",
-    modelFit: "Ashok Leyland Dost, U-Truck 2518, Ecomet 1214",
-    rows: 4,
-    dimensions: "680 x 590 x 56 mm",
-    weight: "14.2 kg",
-    warranty: "12 Months",
-    featured: false
+    name: "Solid Cast Iron Hex Dumbbells (20kg Pair)",
+    price: 4999,
+    sku: "GYM-HEX-20K",
+    category: "Gym & Fitness",
+    stock: 20,
+    description: "Heavy-duty solid cast iron dumbbells with a hexagonal design to prevent rolling. Encased in high-durability rubber coating to protect floors, featuring textured chrome-plated contour handles.",
+    image: "https://images.unsplash.com/photo-1586401100295-7a8096fd231a?q=80&w=800",
+    material: "Solid Cast Iron & Encased Rubber",
+    brand: "Solid",
+    intendedUse: "Strength & Resistance Training",
+    rating: 4.8,
+    dimensions: "32cm Length x 15cm Octagon",
+    weight: "20 kg (10kg per Dumbbell)",
+    warranty: "Lifetime Structural Warranty",
+    featured: true,
+    gallery: [
+      "https://images.unsplash.com/photo-1586401100295-7a8096fd231a?q=80&w=800",
+      "https://images.unsplash.com/photo-1638536532686-d610adfc8e5c?q=80&w=800"
+    ],
+    reviews: [
+      { reviewer: "Vikram K.", rating: 5, date: "2026-06-11", comment: "Indestructible. Perfect grips. The rubber coating doesn't smell like other brands." }
+    ]
   },
   {
     id: "prod-6",
-    name: "BharatBenz Heavy Intercooled Radiator Core",
-    price: 890,
-    sku: "RAD-BB-1617",
-    category: "Truck Radiators",
-    stock: 4,
-    description: "High-capacity aluminum radiator built for heavy-haulage BharatBenz trucks. Fully brazed aluminum structure with high-strength tanks to handle peak working pressures of intercooled turbo engines.",
-    image: "https://images.unsplash.com/photo-1516576880881-14017abe70f6?q=80&w=800", // Engine/machinery close-up
-    material: "Aluminum Core",
-    fitment: "Truck",
-    modelFit: "BharatBenz 1617, 2523, 3528 C",
-    rows: 3,
-    dimensions: "810 x 680 x 48 mm",
-    weight: "12.8 kg",
-    warranty: "24 Months",
-    featured: true
+    name: "Pulse Grip Fitness Gym Gloves",
+    price: 799,
+    sku: "GYM-GLV-PLG",
+    category: "Gym & Fitness",
+    stock: 40,
+    description: "Form-fitting, breathable weightlifting gloves with built-in wrist support wraps. Features honeycomb silicone palm overlays to maximize grip traction and prevent friction blisters.",
+    image: "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?q=80&w=800",
+    material: "Breathable Neoprene & Silicone",
+    brand: "Pulse",
+    intendedUse: "Powerlifting & Cross-Training",
+    rating: 4.4,
+    dimensions: "Medium / Large Sizes",
+    weight: "120 grams per pair",
+    warranty: "3 Months Stitching Warranty",
+    featured: false,
+    gallery: [
+      "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?q=80&w=800"
+    ],
+    reviews: [
+      { reviewer: "Rohan D.", rating: 4, date: "2026-05-30", comment: "Very good wrist support, grip holds well on carbon bars." }
+    ]
   },
   {
     id: "prod-7",
-    name: "Eicher Pro Series Core Assembly",
-    price: 470,
-    sku: "RAD-EICH-PRO",
-    category: "Truck Radiators",
+    name: "Velocity-X Carbon Running Shoes",
+    price: 8999,
+    sku: "RN-VELX-C",
+    category: "Running",
     stock: 14,
-    description: "Engineered 3-row copper radiator assembly for light and medium Eicher Pro trucks. Provides optimized coolant flow design to prevent engine overheating during city logistics stop-and-go driving.",
-    image: "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?q=80&w=800",
-    material: "Copper-Brass",
-    fitment: "Truck",
-    modelFit: "Eicher Pro 1049, 2049, 3015",
-    rows: 3,
-    dimensions: "560 x 510 x 48 mm",
-    weight: "9.6 kg",
-    warranty: "12 Months",
-    featured: false
+    description: "Elite road-racing shoe fitted with an integrated full-length carbon fiber propulsion plate. Ultra-lightweight PEBA foam midsole delivers energy rebound, while the engineered knit mesh keeps your feet cool.",
+    image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=800",
+    material: "PEBA Foam & Carbon Fiber Plate",
+    brand: "Velocity",
+    intendedUse: "Marathon & Road Racing",
+    rating: 4.9,
+    dimensions: "UK Men's Sizes 6-11",
+    weight: "195 grams (Single Shoe)",
+    warranty: "1 Year Performance Warranty",
+    featured: true,
+    gallery: [
+      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=800",
+      "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?q=80&w=800",
+      "https://images.unsplash.com/photo-1608231387042-66d1773070a5?q=80&w=800"
+    ],
+    reviews: [
+      { reviewer: "Ravi N.", rating: 5, date: "2026-06-19", comment: "Slashed 3 minutes off my half-marathon PB. The spring forward from the plate is incredible." },
+      { reviewer: "Meera K.", rating: 5, date: "2026-07-02", comment: "So lightweight yet cushioned. Feels like running on clouds." }
+    ]
   },
   {
     id: "prod-8",
-    name: "Premium Heavy-Duty Radiator Core - 4 Row",
-    price: 190,
-    sku: "CORE-UNIV-4R",
-    category: "Radiator Cores",
-    stock: 25,
-    description: "Universal replacement radiator core featuring a 4-row layout. Crafted with pure copper fins and brass header plates. Ideal for re-coring existing agricultural tractor and utility truck radiators.",
-    image: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?q=80&w=800", // Metallic detail
-    material: "Copper-Brass",
-    fitment: "Other",
-    modelFit: "Universal Tractor & Truck Recoring (Custom cut available)",
-    rows: 4,
-    dimensions: "500 x 450 x 56 mm",
-    weight: "6.2 kg",
-    warranty: "6 Months",
-    featured: false
+    name: "Ultra-Fit Hydration Running Vest",
+    price: 3499,
+    sku: "RN-HYD-VST",
+    category: "Running",
+    stock: 18,
+    description: "Highly adjustable ergonomic running vest tailored for long trail courses. Equipped with dual front pockets for hydration flasks, zippered key/card slots, and breathable mesh backing.",
+    image: "https://images.unsplash.com/photo-1486218119243-13883505764c?q=80&w=800",
+    material: "Ripstop Nylon & 3D Breathable Mesh",
+    brand: "Ultra-Fit",
+    intendedUse: "Trail Runs & Ultra-Marathons",
+    rating: 4.6,
+    dimensions: "Adjustable (80 - 110cm Chest)",
+    weight: "240 grams (Empty)",
+    warranty: "1 Year Zipper & Seam Warranty",
+    featured: false,
+    gallery: [
+      "https://images.unsplash.com/photo-1486218119243-13883505764c?q=80&w=800"
+    ],
+    reviews: [
+      { reviewer: "Aditya A.", rating: 4, date: "2026-05-22", comment: "No bouncing even during steep downhill sections. Lots of clever storage pockets." }
+    ]
   },
   {
     id: "prod-9",
-    name: "High-Performance Anti-Rust Coolant - 5L",
-    price: 35,
-    sku: "ACC-COOL-5L",
-    category: "Cooling Accessories",
-    stock: 50,
-    description: "Concentrated green engine coolant formulated with corrosion inhibitors. Specifically designed for heavy-duty copper-brass and aluminum radiator assemblies in trucks and tractors. Prevents scale buildup.",
-    image: "https://images.unsplash.com/photo-1486006920555-c77dce18193b?q=80&w=800", // Garage fluid maintenance
-    material: "Chemical Fluid",
-    fitment: "Other",
-    modelFit: "All Tractors & Trucks",
-    rows: 0,
-    dimensions: "5 Litre Canister",
-    weight: "5.1 kg",
-    warranty: "N/A",
-    featured: false
+    name: "Apex Forge Composite Leather Basketball",
+    price: 3999,
+    sku: "BB-FRG-LTH",
+    category: "Basketball",
+    stock: 16,
+    description: "Official Size 7 basketball crafted with premium microfiber composite leather. Wide pebbled channels provide unmatched fingertip control, designed for peak indoor arena performance.",
+    image: "https://images.unsplash.com/photo-1546519638-68e109498ffc?q=80&w=800",
+    material: "Microfiber Composite Leather",
+    brand: "Apex",
+    intendedUse: "Indoor Arena Match Play",
+    rating: 4.8,
+    dimensions: "75cm Circumference (Size 7)",
+    weight: "620 grams",
+    warranty: "1 Year Shape & Valve Warranty",
+    featured: true,
+    gallery: [
+      "https://images.unsplash.com/photo-1546519638-68e109498ffc?q=80&w=800"
+    ],
+    reviews: [
+      { reviewer: "Karan J.", rating: 5, date: "2026-06-12", comment: "Superb bounce consistency. Grip is soft and gives great rotational release." }
+    ]
   }
 ]
 
 const DEFAULT_CATEGORIES: Category[] = [
-  { id: "cat-1", name: "Tractor Radiators", description: "Bespoke heavy duty copper-brass radiator assemblies for agricultural machinery." },
-  { id: "cat-2", name: "Truck Radiators", description: "Commercial transport radiators and intercooler modules for light to heavy trucks." },
-  { id: "cat-3", name: "Radiator Cores", description: "Replacement 3-row and 4-row copper core blocks for repairers and rebuilders." },
-  { id: "cat-4", name: "Cooling Accessories", description: "Heavy duty coolants, hoses, brackets, and cap replacement spares." }
+  { id: "cat-1", name: "Football", description: "Professional soccer balls, protective guards, training gear." },
+  { id: "cat-2", name: "Cricket", description: "Grade-1 English Willow bats, protective pads, and accessories." },
+  { id: "cat-3", name: "Gym & Fitness", description: "Rubber hex dumbbells, lifting support, power workout gear." },
+  { id: "cat-4", name: "Running", description: "Carbon-plated marathon racing shoes and trail hydration gear." },
+  { id: "cat-5", name: "Basketball", description: "Elite leather indoor game balls and control accessories." }
 ]
 
 const DEFAULT_ORDERS: Order[] = [
@@ -279,82 +348,58 @@ const DEFAULT_ORDERS: Order[] = [
     id: "ORD-94821",
     customerName: "Ramesh Kumar",
     customerEmail: "ramesh@gmail.com",
-    customerPhone: "+91 98960 12345",
-    customerAddress: "NH-1, Village Taraori, Karnal, Haryana, 132116",
-    vehicleModel: "John Deere 5310",
+    customerPhone: "+91 98123 45678",
+    customerAddress: "Flat 42, Block B, HSR Layout, Sector 3, Bengaluru, Karnataka 560102",
+    vehicleModel: "Marathon & Road Running",
     items: [
       {
-        product: DEFAULT_PRODUCTS[1], // John Deere Radiator
+        product: DEFAULT_PRODUCTS[6], // Velocity Shoes
         quantity: 1
       }
     ],
-    subtotal: 320,
-    tax: 25.6,
-    total: 345.6,
-    status: "Shipped",
+    subtotal: 8999,
+    tax: 719.92,
+    total: 9718.92,
+    status: "Out for Delivery",
     paymentMethod: "Credit Card",
     paymentReference: "TXN-73948210",
     paymentStatus: "Paid",
     createdAt: "2026-06-25T10:30:00.000Z",
     trackingNotes: [
-      "Order placed and transaction approved.",
-      "Assembly checked and passed pressure test (35 PSI).",
-      "Shipped via BlueDart Transport (Consignment No: BD9482710)."
+      "Order placed and transaction authorized.",
+      "Quality assurance checks passed at Apex Bengaluru Vault.",
+      "Dispatched via BlueDart (Awb: APEX948271).",
+      "Out for delivery in Bengaluru metro area."
     ]
   },
   {
     id: "ORD-73812",
     customerName: "Gurpreet Singh",
-    customerEmail: "gurpreet@singh-transport.com",
-    customerPhone: "+91 98123 54321",
-    customerAddress: "Transport Nagar, Plot 14, Ludhiana, Punjab, 141003",
-    vehicleModel: "Tata LPT 2518 Truck",
+    customerEmail: "gurpreet@eliteathlete.in",
+    customerPhone: "+91 98960 12345",
+    customerAddress: "House 14, Sector 15, Panchkula, Haryana 134113",
+    vehicleModel: "Professional Cricket Competition",
     items: [
       {
-        product: DEFAULT_PRODUCTS[3], // Tata Signa Truck Radiator
+        product: DEFAULT_PRODUCTS[2], // Sovereign Cricket Bat
         quantity: 1
       },
       {
-        product: DEFAULT_PRODUCTS[8], // Coolant
-        quantity: 2
-      }
-    ],
-    subtotal: 720,
-    tax: 57.6,
-    total: 777.6,
-    status: "Assembly",
-    paymentMethod: "Bank Transfer",
-    paymentReference: "UPI-SINGH2819@paytm",
-    paymentStatus: "Paid",
-    createdAt: "2026-06-28T14:45:00.000Z",
-    trackingNotes: [
-      "Order received and payment verified.",
-      "Assigned to core solder workshop. Row assembly in progress."
-    ]
-  },
-  {
-    id: "ORD-10492",
-    customerName: "Amit Sharma",
-    customerEmail: "amit@sharmatractors.com",
-    customerPhone: "+91 94161 98765",
-    customerAddress: "Opposite Grain Market, Rohtak Road, Jind, Haryana, 126102",
-    vehicleModel: "Mahindra 575 DI",
-    items: [
-      {
-        product: DEFAULT_PRODUCTS[0], // Mahindra Radiator
+        product: DEFAULT_PRODUCTS[3], // Pads
         quantity: 1
       }
     ],
-    subtotal: 280,
-    tax: 22.4,
-    total: 302.4,
-    status: "Placed",
-    paymentMethod: "Cash on Delivery",
-    paymentReference: "COD-PENDING",
-    paymentStatus: "Pending",
-    createdAt: "2026-06-29T11:15:00.000Z",
+    subtotal: 17998,
+    tax: 1439.84,
+    total: 19437.84,
+    status: "Processing",
+    paymentMethod: "UPI / QR Code",
+    paymentReference: "UPI-APEXSINGH@paytm",
+    paymentStatus: "Paid",
+    createdAt: "2026-06-28T14:45:00.000Z",
     trackingNotes: [
-      "Order received. Cash on delivery confirmation completed by telephone."
+      "Order received and premium member discount applied.",
+      "Willow grading check completed. Custom oiling & grip fitting in progress on the build floor."
     ]
   }
 ]
@@ -363,36 +408,25 @@ const DEFAULT_INQUIRIES: Inquiry[] = [
   {
     id: "INQ-201",
     name: "Jagat Singh",
-    email: "jagat@farmtech.com",
+    email: "jagat@cricketacademy.in",
     phone: "+91 99960 99999",
-    subject: "Vintage Massey Ferguson 135 Radiator Rebuild",
-    message: "Do you have a pre-built radiator for a vintage 1974 Massey Ferguson 135 tractor? If not, can I send my old copper tank and can you reconstruct the 3-row core on it? Let me know the pricing and transit time.",
+    subject: "Custom Willow Profiling",
+    message: "I am looking for a customized Grade-1 English Willow bat with a flat face and extremely thick edges (42mm). Can your master batmaker carve this to a weight of 2lb 8oz? Let me know the lead time.",
     createdAt: "2026-06-27T09:00:00.000Z",
     status: "Pending"
-  },
-  {
-    id: "INQ-202",
-    name: "Vikram Logistics (Vikram Singh)",
-    email: "info@vikramlogistics.in",
-    phone: "+91 98888 77777",
-    subject: "Bulk Deal for Tata Truck Cores",
-    message: "We operate a fleet of 80 Tata LPT 1613 trucks. We perform in-house maintenance. Looking for wholesale dealer price for 4-row copper cores (CORE-UNIV-4R) in batches of 10. Kindly send your wholesale price list.",
-    createdAt: "2026-06-28T16:20:00.000Z",
-    status: "Resolved",
-    adminNotes: "Emailed dealer catalog and bulk price quote (15% discount for 10+ cores) on June 29. Awaiting their response."
   }
 ]
 
 const DEFAULT_CONTENT: WebsiteContent = {
-  heroTitle: "ENGINEERED FOR POWER",
-  heroSubtitle: "Premium Tractor & Truck Radiator Assemblies",
-  heroDescription: "For over 40 years, Babji Radiator has crafted heavy-duty radiator assemblies and copper-brass cores. Engineered to withstand the harshest agricultural and transport environments.",
-  aboutTitle: "THE HERITAGE OF COOLING PRECISION",
-  aboutText: "Babji Radiator represents the pinnacle of industrial cooling engineering. Handcrafted by master technicians using superior grade copper, brass, and aluminum, every assembly is subjected to rigorous pressure and thermal stress testing. We don't just build radiators; we secure your engine's reliability under the heavy load of tractors and trucks.",
-  announcement: "Free Shipping on Heavy Duty Assembly Orders | 1 Year Unconditional Warranty",
+  heroTitle: "UNLEASH YOUR APEX PERFORMANCE",
+  heroSubtitle: "Premium Gear For Elite Athletes",
+  heroDescription: "Engineered to push limits. Explore our curated range of professional sports equipment, from Grade-1 English Willow bats to carbon-plated racing shoes and heavy-duty gym armor.",
+  aboutTitle: "THE APEX ATHLETICS STANDARD",
+  aboutText: "Founded by athletes for athletes, Apex Athletics delivers professional-grade sports equipment designed to maximize power, speed, and endurance. Every piece of equipment in our vault is tested under rigorous competitive stress to ensure it meets our standards of absolute durability and response. We don't just supply gear; we power the pursuit of greatness.",
+  announcement: "⚡ FREE SHIPPING ACROSS INDIA ON ORDERS OVER ₹1,500 | 100% SATISFACTION GUARANTEED ⚡",
   contactPhone: "+91 98765 43210",
-  contactEmail: "sales@babjiradiator.com",
-  contactAddress: "Plot 42, Industrial Area, Sector 3, Transport Nagar, Rohtak, Haryana, India"
+  contactEmail: "support@apexathletics.in",
+  contactAddress: "700 Performance Way, Sector 5, HSR Layout, Bengaluru, Karnataka 560102, India"
 }
 
 export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -401,24 +435,27 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [cart, setCart] = useState<CartItem[]>([])
   const [orders, setOrders] = useState<Order[]>(DEFAULT_ORDERS)
   const [inquiries, setInquiries] = useState<Inquiry[]>(DEFAULT_INQUIRIES)
+  const [wishlist, setWishlist] = useState<string[]>([])
   const [websiteContent, setWebsiteContent] = useState<WebsiteContent>(DEFAULT_CONTENT)
   const [isLoaded, setIsLoaded] = useState(false)
 
   // Load from LocalStorage
   useEffect(() => {
     try {
-      const storedProducts = localStorage.getItem("babji_products")
-      const storedCategories = localStorage.getItem("babji_categories")
-      const storedCart = localStorage.getItem("babji_cart")
-      const storedOrders = localStorage.getItem("babji_orders")
-      const storedInquiries = localStorage.getItem("babji_inquiries")
-      const storedContent = localStorage.getItem("babji_content")
+      const storedProducts = localStorage.getItem("apex_products")
+      const storedCategories = localStorage.getItem("apex_categories")
+      const storedCart = localStorage.getItem("apex_cart")
+      const storedOrders = localStorage.getItem("apex_orders")
+      const storedInquiries = localStorage.getItem("apex_inquiries")
+      const storedWishlist = localStorage.getItem("apex_wishlist")
+      const storedContent = localStorage.getItem("apex_content")
 
       if (storedProducts) setProducts(JSON.parse(storedProducts))
       if (storedCategories) setCategories(JSON.parse(storedCategories))
       if (storedCart) setCart(JSON.parse(storedCart))
       if (storedOrders) setOrders(JSON.parse(storedOrders))
       if (storedInquiries) setInquiries(JSON.parse(storedInquiries))
+      if (storedWishlist) setWishlist(JSON.parse(storedWishlist))
       if (storedContent) setWebsiteContent(JSON.parse(storedContent))
     } catch (e) {
       console.error("Failed to load local storage state:", e)
@@ -441,19 +478,19 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const newProd = { ...prod, id: `prod-${Date.now()}` }
     const updated = [newProd, ...products]
     setProducts(updated)
-    saveState("babji_products", updated)
+    saveState("apex_products", updated)
   }
 
   const updateProduct = (id: string, updatedFields: Partial<Product>) => {
     const updated = products.map(p => p.id === id ? { ...p, ...updatedFields } : p)
     setProducts(updated)
-    saveState("babji_products", updated)
+    saveState("apex_products", updated)
   }
 
   const deleteProduct = (id: string) => {
     const updated = products.filter(p => p.id !== id)
     setProducts(updated)
-    saveState("babji_products", updated)
+    saveState("apex_products", updated)
   }
 
   // Category actions
@@ -461,19 +498,19 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const newCat = { ...cat, id: `cat-${Date.now()}` }
     const updated = [...categories, newCat]
     setCategories(updated)
-    saveState("babji_categories", updated)
+    saveState("apex_categories", updated)
   }
 
   const updateCategory = (id: string, updatedFields: Partial<Category>) => {
     const updated = categories.map(c => c.id === id ? { ...c, ...updatedFields } : c)
     setCategories(updated)
-    saveState("babji_categories", updated)
+    saveState("apex_categories", updated)
   }
 
   const deleteCategory = (id: string) => {
     const updated = categories.filter(c => c.id !== id)
     setCategories(updated)
-    saveState("babji_categories", updated)
+    saveState("apex_categories", updated)
   }
 
   // Cart actions
@@ -488,7 +525,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       } else {
         updated = [...prev, { product, quantity }]
       }
-      saveState("babji_cart", updated)
+      saveState("apex_cart", updated)
       return updated
     })
   }
@@ -496,7 +533,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const removeFromCart = (productId: string) => {
     setCart(prev => {
       const updated = prev.filter(item => item.product.id !== productId)
-      saveState("babji_cart", updated)
+      saveState("apex_cart", updated)
       return updated
     })
   }
@@ -506,14 +543,14 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const updated = prev.map(item => 
         item.product.id === productId ? { ...item, quantity: Math.max(1, quantity) } : item
       )
-      saveState("babji_cart", updated)
+      saveState("apex_cart", updated)
       return updated
     })
   }
 
   const clearCart = () => {
     setCart([])
-    saveState("babji_cart", [])
+    saveState("apex_cart", [])
   }
 
   // Order actions
@@ -523,11 +560,11 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       id: `ORD-${Math.floor(10000 + Math.random() * 90000)}`,
       createdAt: new Date().toISOString(),
       status: "Placed",
-      trackingNotes: ["Order successfully received. Payment registered."]
+      trackingNotes: ["Order successfully received. Payment registered. Preparing custom gear selection."]
     }
     const updatedOrders = [newOrder, ...orders]
     setOrders(updatedOrders)
-    saveState("babji_orders", updatedOrders)
+    saveState("apex_orders", updatedOrders)
 
     // Deduct stock
     const updatedProducts = products.map(p => {
@@ -538,7 +575,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       return p
     })
     setProducts(updatedProducts)
-    saveState("babji_products", updatedProducts)
+    saveState("apex_products", updatedProducts)
 
     clearCart()
     return newOrder
@@ -558,7 +595,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       return o
     })
     setOrders(updated)
-    saveState("babji_orders", updated)
+    saveState("apex_orders", updated)
   }
 
   // Inquiry actions
@@ -571,7 +608,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
     const updated = [newInq, ...inquiries]
     setInquiries(updated)
-    saveState("babji_inquiries", updated)
+    saveState("apex_inquiries", updated)
   }
 
   const resolveInquiry = (id: string, notes?: string) => {
@@ -579,14 +616,29 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       i.id === id ? { ...i, status: "Resolved" as const, adminNotes: notes } : i
     )
     setInquiries(updated)
-    saveState("babji_inquiries", updated)
+    saveState("apex_inquiries", updated)
   }
 
   // Website content actions
   const updateWebsiteContent = (content: Partial<WebsiteContent>) => {
     const updated = { ...websiteContent, ...content }
     setWebsiteContent(updated)
-    saveState("babji_content", updated)
+    saveState("apex_content", updated)
+  }
+
+  // Wishlist actions
+  const toggleWishlist = (productId: string) => {
+    setWishlist(prev => {
+      const updated = prev.includes(productId)
+        ? prev.filter(id => id !== productId)
+        : [...prev, productId]
+      saveState("apex_wishlist", updated)
+      return updated
+    })
+  }
+
+  const isInWishlist = (productId: string) => {
+    return wishlist.includes(productId)
   }
 
   return (
@@ -596,6 +648,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       cart,
       orders,
       inquiries,
+      wishlist,
       websiteContent,
       addProduct,
       updateProduct,
@@ -612,6 +665,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       submitInquiry,
       resolveInquiry,
       updateWebsiteContent,
+      toggleWishlist,
+      isInWishlist,
       isLoaded
     }}>
       {children}

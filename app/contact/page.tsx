@@ -41,7 +41,7 @@ function ContactContent() {
     e.preventDefault()
 
     if (!formData.name || !formData.email || !formData.message) {
-      toast.error("Please fill in all required fields (Name, Email, Message).")
+      toast.error("Please enter all required fields (Name, Email, Message).")
       return
     }
 
@@ -49,11 +49,11 @@ function ContactContent() {
       name: formData.name,
       email: formData.email,
       phone: formData.phone,
-      subject: formData.subject || "General Inquiry",
+      subject: formData.subject || "General Sports Inquiry",
       message: formData.message
     })
 
-    toast.success("Your inquiry has been submitted. A technician will contact you shortly.")
+    toast.success("Inquiry submitted! An Apex technician will review your specifications shortly.")
     setFormData({
       name: "",
       email: "",
@@ -73,52 +73,54 @@ function ContactContent() {
 
   return (
     <div className="container" style={{ marginTop: "50px", minHeight: "60vh" }}>
-      <div className="section-title" style={{ textAlign: "center", marginBottom: "60px" }}>
-        <h2 style={{ fontSize: "28px", letterSpacing: "4px" }}>Contact Support</h2>
-        <p style={{ fontFamily: "var(--sans)", fontSize: "11px", color: "#777", textTransform: "uppercase", letterSpacing: "1px", marginTop: "10px" }}>
-          Inquire about parts, assemblies, or request a custom core build
+      {/* Page Header */}
+      <div className="section-title">
+        <h2>Direct Support</h2>
+        <p style={{ fontFamily: "var(--sans)", fontSize: "11px", color: "var(--muted-foreground)", textTransform: "uppercase", letterSpacing: "1.5px", marginTop: "10px" }}>
+          Inquire about inventory, request custom team templates, or verify equipment sizing
         </p>
       </div>
 
       <div style={{ display: "flex", gap: "60px", flexWrap: "wrap", marginBottom: "80px" }}>
-        {/* Left Side: Office & Coordinates */}
+        
+        {/* Left Side: Coordinates Info */}
         <div style={{ flex: "1 1 350px" }}>
-          <h3 style={{ fontFamily: "var(--serif)", fontSize: "18px", letterSpacing: "2px", textTransform: "uppercase", marginBottom: "30px" }}>
-            The Workshop Coordinates
+          <h3 style={{ fontSize: "18px", letterSpacing: "1.5px", textTransform: "uppercase", marginBottom: "30px", fontStyle: "italic", color: "var(--foreground)" }}>
+            The Vault Coordinates
           </h3>
-          <p style={{ fontSize: "14px", color: "#555", lineHeight: "2", marginBottom: "40px", fontFamily: "var(--sans)" }}>
-            Our master welding and radiator recoring assembly floor is located in Haryana's central industrial freight corridor. Visitors are welcome for dimensions scanning or old core drop-off.
+          <p style={{ fontSize: "14px", color: "var(--muted-foreground)", lineHeight: "1.8", marginBottom: "40px", fontFamily: "var(--sans)" }}>
+            Our Boston fitting vault and customization workshop handles team scans, bat handle bindings, and shoe tread customization. Feel free to contact our technicians directly regarding specialized specs.
           </p>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: "25px", fontSize: "13px", fontFamily: "var(--sans)", color: "#555" }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: "25px", fontSize: "13px", fontFamily: "var(--sans)", color: "var(--muted-foreground)" }}>
             <div>
-              <strong style={{ display: "block", color: "var(--black)", textTransform: "uppercase", fontSize: "11px", letterSpacing: "1px", marginBottom: "5px" }}>Showroom & Solder Floor</strong>
+              <strong style={{ display: "block", color: "var(--foreground)", textTransform: "uppercase", fontSize: "10px", letterSpacing: "1px", marginBottom: "5px" }}>HQ Workshop & Showroom</strong>
               <span>{websiteContent.contactAddress}</span>
             </div>
             <div>
-              <strong style={{ display: "block", color: "var(--black)", textTransform: "uppercase", fontSize: "11px", letterSpacing: "1px", marginBottom: "5px" }}>Direct Workshop Lines</strong>
+              <strong style={{ display: "block", color: "var(--foreground)", textTransform: "uppercase", fontSize: "10px", letterSpacing: "1px", marginBottom: "5px" }}>Direct Helpline Desk</strong>
               <span>Phone: {websiteContent.contactPhone}</span>
             </div>
             <div>
-              <strong style={{ display: "block", color: "var(--black)", textTransform: "uppercase", fontSize: "11px", letterSpacing: "1px", marginBottom: "5px" }}>Electronic Correspondence</strong>
+              <strong style={{ display: "block", color: "var(--foreground)", textTransform: "uppercase", fontSize: "10px", letterSpacing: "1px", marginBottom: "5px" }}>Secure Helpdesk Mailbox</strong>
               <span>Email: {websiteContent.contactEmail}</span>
             </div>
             <div>
-              <strong style={{ display: "block", color: "var(--black)", textTransform: "uppercase", fontSize: "11px", letterSpacing: "1px", marginBottom: "5px" }}>Operational Hours</strong>
-              <span>Monday – Saturday: 09:00 AM – 07:00 PM IST<br />Sunday: Closed</span>
+              <strong style={{ display: "block", color: "var(--foreground)", textTransform: "uppercase", fontSize: "10px", letterSpacing: "1px", marginBottom: "5px" }}>Operational Shifts</strong>
+              <span>Monday – Saturday: 08:30 AM – 06:30 PM EST<br />Sunday: Closed</span>
             </div>
           </div>
         </div>
 
-        {/* Right Side: Form */}
-        <div style={{ flex: "2 1 500px", border: "1px solid #eee", padding: "40px", backgroundColor: "var(--white)" }}>
-          <h3 style={{ fontFamily: "var(--serif)", fontSize: "18px", letterSpacing: "2px", textTransform: "uppercase", marginBottom: "35px" }}>
-            Submit Custom Specification
+        {/* Right Side: Contact Submit Form */}
+        <div style={{ flex: "2 1 500px", border: "1px solid var(--border)", padding: "40px", backgroundColor: "var(--card)", borderRadius: "8px" }}>
+          <h3 style={{ fontSize: "18px", letterSpacing: "1.5px", textTransform: "uppercase", marginBottom: "35px", fontStyle: "italic", color: "var(--foreground)" }}>
+            Submit Gear Specifications
           </h3>
           <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px", flexWrap: "wrap" }}>
               <div>
-                <label style={{ display: "block", fontSize: "11px", textTransform: "uppercase", letterSpacing: "1px", color: "#777", marginBottom: "8px", fontWeight: "600" }}>Name *</label>
+                <label style={{ display: "block", fontSize: "10px", textTransform: "uppercase", letterSpacing: "1.5px", color: "var(--muted-foreground)", marginBottom: "8px", fontWeight: "700" }}>Name *</label>
                 <input 
                   type="text" 
                   name="name"
@@ -129,29 +131,35 @@ function ContactContent() {
                   style={{
                     width: "100%",
                     padding: "10px",
-                    border: "1px solid #ddd",
+                    border: "1px solid var(--border)",
+                    borderRadius: "4px",
                     outline: "none",
                     fontSize: "13px",
-                    fontFamily: "var(--sans)"
+                    fontFamily: "var(--sans)",
+                    backgroundColor: "var(--background)",
+                    color: "var(--foreground)"
                   }}
                 />
               </div>
               <div>
-                <label style={{ display: "block", fontSize: "11px", textTransform: "uppercase", letterSpacing: "1px", color: "#777", marginBottom: "8px", fontWeight: "600" }}>Email *</label>
+                <label style={{ display: "block", fontSize: "10px", textTransform: "uppercase", letterSpacing: "1.5px", color: "var(--muted-foreground)", marginBottom: "8px", fontWeight: "700" }}>Email *</label>
                 <input 
                   type="email" 
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
-                  placeholder="e.g. customer@transport.com"
+                  placeholder="e.g. customer@academy.com"
                   required
                   style={{
                     width: "100%",
                     padding: "10px",
-                    border: "1px solid #ddd",
+                    border: "1px solid var(--border)",
+                    borderRadius: "4px",
                     outline: "none",
                     fontSize: "13px",
-                    fontFamily: "var(--sans)"
+                    fontFamily: "var(--sans)",
+                    backgroundColor: "var(--background)",
+                    color: "var(--foreground)"
                   }}
                 />
               </div>
@@ -159,59 +167,68 @@ function ContactContent() {
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px", flexWrap: "wrap" }}>
               <div>
-                <label style={{ display: "block", fontSize: "11px", textTransform: "uppercase", letterSpacing: "1px", color: "#777", marginBottom: "8px", fontWeight: "600" }}>Contact Number</label>
+                <label style={{ display: "block", fontSize: "10px", textTransform: "uppercase", letterSpacing: "1.5px", color: "var(--muted-foreground)", marginBottom: "8px", fontWeight: "700" }}>Contact Number</label>
                 <input 
                   type="tel" 
                   name="phone"
                   value={formData.phone}
                   onChange={handleChange}
-                  placeholder="e.g. +91 98765 43210"
+                  placeholder="e.g. +1 (555) 019-9482"
                   style={{
                     width: "100%",
                     padding: "10px",
-                    border: "1px solid #ddd",
+                    border: "1px solid var(--border)",
+                    borderRadius: "4px",
                     outline: "none",
                     fontSize: "13px",
-                    fontFamily: "var(--sans)"
+                    fontFamily: "var(--sans)",
+                    backgroundColor: "var(--background)",
+                    color: "var(--foreground)"
                   }}
                 />
               </div>
               <div>
-                <label style={{ display: "block", fontSize: "11px", textTransform: "uppercase", letterSpacing: "1px", color: "#777", marginBottom: "8px", fontWeight: "600" }}>Subject</label>
+                <label style={{ display: "block", fontSize: "10px", textTransform: "uppercase", letterSpacing: "1.5px", color: "var(--muted-foreground)", marginBottom: "8px", fontWeight: "700" }}>Subject</label>
                 <input 
                   type="text" 
                   name="subject"
                   value={formData.subject}
                   onChange={handleChange}
-                  placeholder="e.g. Rebuilding Mahindra 575 core"
+                  placeholder="e.g. Custom Willow Carving"
                   style={{
                     width: "100%",
                     padding: "10px",
-                    border: "1px solid #ddd",
+                    border: "1px solid var(--border)",
+                    borderRadius: "4px",
                     outline: "none",
                     fontSize: "13px",
-                    fontFamily: "var(--sans)"
+                    fontFamily: "var(--sans)",
+                    backgroundColor: "var(--background)",
+                    color: "var(--foreground)"
                   }}
                 />
               </div>
             </div>
 
             <div>
-              <label style={{ display: "block", fontSize: "11px", textTransform: "uppercase", letterSpacing: "1px", color: "#777", marginBottom: "8px", fontWeight: "600" }}>Inquiry Message *</label>
+              <label style={{ display: "block", fontSize: "10px", textTransform: "uppercase", letterSpacing: "1.5px", color: "var(--muted-foreground)", marginBottom: "8px", fontWeight: "700" }}>Inquiry Message *</label>
               <textarea 
                 name="message"
                 value={formData.message}
                 onChange={handleChange}
-                placeholder="Detail your engine type, dimensions, or core material questions..."
+                placeholder="Describe your sizing questions, custom adjustments, or bulk delivery locations..."
                 rows={5}
                 required
                 style={{
                   width: "100%",
                   padding: "10px",
-                  border: "1px solid #ddd",
+                  border: "1px solid var(--border)",
+                  borderRadius: "4px",
                   outline: "none",
                   fontSize: "13px",
                   fontFamily: "var(--sans)",
+                  backgroundColor: "var(--background)",
+                  color: "var(--foreground)",
                   resize: "vertical"
                 }}
               />
@@ -220,9 +237,9 @@ function ContactContent() {
             <button 
               type="submit" 
               className="btn" 
-              style={{ width: "100%", padding: "15px", fontSize: "12px", letterSpacing: "2px" }}
+              style={{ width: "100%", padding: "15px 0", fontSize: "12px", letterSpacing: "2px" }}
             >
-              Submit Specification
+              Submit Specifications
             </button>
           </form>
         </div>

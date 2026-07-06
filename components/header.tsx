@@ -1,17 +1,25 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { useState, useEffect } from "react"
 import Link from "next/link"
 import { useStore } from "@/lib/store-context"
 import { useRouter } from "next/navigation"
+import { useTheme } from "next-themes"
 
 export const Header: React.FC = () => {
-  const { cart, websiteContent } = useStore()
+  const { cart, wishlist, websiteContent } = useStore()
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
+  const [mounted, setMounted] = useState(false)
   const router = useRouter()
+  const { theme, setTheme } = useTheme()
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   const cartCount = cart.reduce((total, item) => total + item.quantity, 0)
+  const wishlistCount = wishlist.length
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -21,133 +29,153 @@ export const Header: React.FC = () => {
     }
   }
 
+  const toggleTheme = () => {
+    setTheme(theme === "dark" ? "light" : "dark")
+  }
+
   return (
     <>
+      {/* Announcement Bar */}
       <div className="announcement-bar" style={{
-        backgroundColor: "var(--black)",
-        color: "var(--white)",
+        backgroundColor: "var(--primary)",
+        color: "#ffffff",
         textAlign: "center",
-        fontSize: "11px",
+        fontSize: "10px",
+        fontWeight: "700",
         padding: "8px 20px",
-        letterSpacing: "1px",
+        letterSpacing: "1.5px",
         textTransform: "uppercase",
-        fontFamily: "var(--sans)"
       }}>
         {websiteContent.announcement}
       </div>
-      <header style={{ position: "sticky", top: 0, zIndex: 1000, background: "rgba(255, 255, 255, 0.98)", borderBottom: "1px solid #f0f0f0", padding: "25px 0" }}>
+
+      {/* Main Header Container */}
+      <header>
         <div className="container" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%" }}>
+          {/* Brand Logo */}
+          <Link href="/" className="logo" style={{ 
+            fontSize: "24px", 
+            letterSpacing: "2px", 
+            fontWeight: "900", 
+            textDecoration: "none", 
+            color: "var(--foreground)",
+            fontStyle: "italic",
+            display: "flex",
+            alignItems: "center",
+            gap: "5px"
+          }}>
+            <span style={{ color: "var(--primary)" }}>APEX</span>
+            <span>ATHLETICS</span>
+          </Link>
+
+          {/* Navigation Links */}
           <nav className="desktop-nav">
-            <ul style={{ display: "flex", gap: "25px", listStyle: "none", alignItems: "center" }}>
+            <ul style={{ display: "flex", gap: "30px", listStyle: "none", alignItems: "center" }}>
               <li>
-                <Link href="/products" style={{ textDecoration: "none", color: "var(--black)", fontSize: "11px", textTransform: "uppercase", letterSpacing: "2px" }}>Products</Link>
+                <Link href="/products" style={{ textDecoration: "none", color: "var(--foreground)", fontSize: "11px", fontWeight: "700", textTransform: "uppercase", letterSpacing: "1.5px", transition: "color 0.2s" }} className="hover:text-primary">Products</Link>
               </li>
               <li>
-                <Link href="/about" style={{ textDecoration: "none", color: "var(--black)", fontSize: "11px", textTransform: "uppercase", letterSpacing: "2px" }}>About Us</Link>
+                <Link href="/about" style={{ textDecoration: "none", color: "var(--foreground)", fontSize: "11px", fontWeight: "700", textTransform: "uppercase", letterSpacing: "1.5px", transition: "color 0.2s" }} className="hover:text-primary">Our Story</Link>
               </li>
               <li>
-                <Link href="/contact" style={{ textDecoration: "none", color: "var(--black)", fontSize: "11px", textTransform: "uppercase", letterSpacing: "2px" }}>Contact</Link>
+                <Link href="/contact" style={{ textDecoration: "none", color: "var(--foreground)", fontSize: "11px", fontWeight: "700", textTransform: "uppercase", letterSpacing: "1.5px", transition: "color 0.2s" }} className="hover:text-primary">Support</Link>
               </li>
               <li>
-                <Link href="/orders" style={{ textDecoration: "none", color: "var(--black)", fontSize: "11px", textTransform: "uppercase", letterSpacing: "2px" }}>Track Order</Link>
+                <Link href="/orders" style={{ textDecoration: "none", color: "var(--foreground)", fontSize: "11px", fontWeight: "700", textTransform: "uppercase", letterSpacing: "1.5px", transition: "color 0.2s" }} className="hover:text-primary">My Account</Link>
               </li>
             </ul>
           </nav>
           
-          <Link href="/" className="logo" style={{ fontSize: "22px", letterSpacing: "5px", fontWeight: "400", fontFamily: "var(--serif)", textDecoration: "none", color: "var(--black)" }}>
-            BABJI RADIATOR
-          </Link>
-          
-          <div className="header-icons" style={{ display: "flex", gap: "20px", alignItems: "center" }}>
+          {/* Header Controls */}
+          <div className="header-icons" style={{ display: "flex", gap: "25px", alignItems: "center" }}>
+            {/* Search Trigger */}
             <button 
               onClick={() => setIsSearchOpen(true)}
-              style={{ background: "none", border: "none", cursor: "pointer", fontSize: "11px", textTransform: "uppercase", letterSpacing: "2px", fontFamily: "var(--sans)", color: "var(--black)" }}
+              style={{ background: "none", border: "none", cursor: "pointer", fontSize: "11px", fontWeight: "700", textTransform: "uppercase", letterSpacing: "1.5px", color: "var(--foreground)", transition: "color 0.2s" }}
+              className="hover:text-primary"
             >
               Search
             </button>
-            <Link href="/cart" style={{ textDecoration: "none", color: "var(--black)", fontSize: "11px", textTransform: "uppercase", letterSpacing: "2px" }}>
-              Cart ({cartCount})
+
+            {/* Wishlist Link */}
+            <Link href="/products?wishlist=true" style={{ textDecoration: "none", color: "var(--foreground)", fontSize: "11px", fontWeight: "700", textTransform: "uppercase", letterSpacing: "1.5px", display: "flex", alignItems: "center", gap: "5px", transition: "color 0.2s" }} className="hover:text-primary">
+              Wishlist <span style={{
+                backgroundColor: wishlistCount > 0 ? "var(--primary)" : "var(--muted)",
+                color: wishlistCount > 0 ? "#fff" : "var(--muted-foreground)",
+                padding: "2px 7px",
+                borderRadius: "10px",
+                fontSize: "9px",
+                fontWeight: "800"
+              }}>{wishlistCount}</span>
             </Link>
-            <Link href="/admin" className="btn" style={{ padding: "8px 16px", fontSize: "10px", letterSpacing: "1px", marginLeft: "10px" }}>
-              Admin Panel
+
+            {/* Cart Link */}
+            <Link href="/cart" style={{ textDecoration: "none", color: "var(--foreground)", fontSize: "11px", fontWeight: "700", textTransform: "uppercase", letterSpacing: "1.5px", display: "flex", alignItems: "center", gap: "5px", transition: "color 0.2s" }} className="hover:text-primary">
+              Cart <span style={{
+                backgroundColor: cartCount > 0 ? "var(--primary)" : "var(--muted)",
+                color: cartCount > 0 ? "#fff" : "var(--muted-foreground)",
+                padding: "2px 7px",
+                borderRadius: "10px",
+                fontSize: "9px",
+                fontWeight: "800"
+              }}>{cartCount}</span>
+            </Link>
+
+            {/* Theme Toggle Button */}
+            {mounted && (
+              <button 
+                onClick={toggleTheme}
+                style={{ 
+                  background: "none", 
+                  border: "none", 
+                  cursor: "pointer", 
+                  fontSize: "16px",
+                  color: "var(--foreground)", 
+                  padding: "5px", 
+                  display: "flex", 
+                  alignItems: "center" 
+                }}
+                title="Toggle Theme"
+              >
+                {theme === "dark" ? "☀️" : "🌙"}
+              </button>
+            )}
+
+            {/* Admin Entry Panel Button */}
+            <Link href="/admin" className="btn" style={{ padding: "8px 16px", fontSize: "10px", letterSpacing: "1px", marginLeft: "5px", textTransform: "uppercase" }}>
+              Admin
             </Link>
           </div>
         </div>
       </header>
 
+      {/* Full Screen Search Suggestion Overlay */}
       {isSearchOpen && (
-        <div className="search-modal-overlay" onClick={() => setIsSearchOpen(false)} style={{
-          position: "fixed",
-          top: 0,
-          left: 0,
-          width: "100%",
-          height: "100%",
-          backgroundColor: "rgba(0, 0, 0, 0.5)",
-          backdropFilter: "blur(4px)",
-          zIndex: 9999,
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "flex-start",
-          paddingTop: "10%"
-        }}>
-          <div className="search-modal" onClick={(e) => e.stopPropagation()} style={{
-            backgroundColor: "var(--white)",
-            width: "90%",
-            maxWidth: "600px",
-            padding: "40px",
-            boxShadow: "0 20px 40px rgba(0,0,0,0.1)",
-            position: "relative"
-          }}>
-            <button className="search-close" onClick={() => setIsSearchOpen(false)} style={{
-              position: "absolute",
-              top: "20px",
-              right: "20px",
-              background: "none",
-              border: "none",
-              fontSize: "24px",
-              cursor: "pointer"
-            }}>
+        <div className="search-modal-overlay" onClick={() => setIsSearchOpen(false)}>
+          <div className="search-modal" onClick={(e) => e.stopPropagation()}>
+            <button className="search-close" onClick={() => setIsSearchOpen(false)}>
               ×
             </button>
             <form onSubmit={handleSearchSubmit}>
               <input
                 type="text"
-                placeholder="Search tractor & truck radiators..."
+                placeholder="Search premium sports equipment..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="search-input"
                 autoFocus
-                style={{
-                  width: "100%",
-                  border: "none",
-                  borderBottom: "1px solid var(--black)",
-                  padding: "10px 0",
-                  fontSize: "18px",
-                  fontFamily: "var(--serif)",
-                  outline: "none",
-                  marginBottom: "20px"
-                }}
               />
             </form>
-            <div className="search-suggestions">
-              <p style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "1px", color: "#999", marginBottom: "10px" }}>Popular searches:</p>
+            <div className="search-suggestions" style={{ marginTop: "30px" }}>
+              <p style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "1.5px", color: "var(--muted-foreground)", marginBottom: "15px", fontWeight: "700" }}>Popular searches:</p>
               <div className="search-tags" style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
-                {["Mahindra", "John Deere", "Tata", "Truck Core", "Copper", "Swaraj"].map((tag) => (
+                {["Strike Pro", "English Willow", "Carbon Shoes", "Dumbbells", "Leather Basketball", "Apex"].map((tag) => (
                   <button 
                     key={tag}
                     onClick={() => {
                       setSearchQuery(tag)
                       router.push(`/products?search=${encodeURIComponent(tag)}`)
                       setIsSearchOpen(false)
-                    }}
-                    style={{
-                      background: "none",
-                      border: "1px solid #ddd",
-                      padding: "6px 14px",
-                      fontSize: "11px",
-                      cursor: "pointer",
-                      fontFamily: "var(--sans)",
-                      transition: "0.3s"
                     }}
                   >
                     {tag}

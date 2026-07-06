@@ -1,26 +1,29 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { Playfair_Display, Montserrat } from "next/font/google"
+import { Barlow_Condensed, Montserrat } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { StoreProvider } from "@/lib/store-context"
+import { ThemeProvider } from "@/components/theme-provider"
 import "./globals.css"
 
-const playfair = Playfair_Display({
+const barlow = Barlow_Condensed({
   subsets: ["latin"],
-  variable: "--font-serif",
+  variable: "--font-display",
+  weight: ["400", "600", "700", "800", "900"],
   display: "swap",
 })
 
 const montserrat = Montserrat({
   subsets: ["latin"],
   variable: "--font-sans",
+  weight: ["300", "400", "500", "600", "700"],
   display: "swap",
 })
 
 export const metadata: Metadata = {
-  title: "Babji Radiator - Premium Tractor & Truck Radiator Assemblies",
+  title: "APEX ATHLETICS | Elite Sports Equipment Store",
   description:
-    "Specialists in Heavy Duty Tractor and Truck Radiator Assembly, Copper-Brass Cores, and Custom Cooling Systems. High Durability & Engineered Performance for Over 40 Years.",
+    "Engineered for power and speed. Shop professional-grade athletic gear, English willow bats, carbon marathon shoes, composite basketballs, and heavy-duty strength armor.",
   generator: "v0.app",
   icons: {
     icon: [
@@ -38,14 +41,15 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
-      <body className={`${playfair.variable} ${montserrat.variable}`}>
-        <StoreProvider>
-          {children}
-        </StoreProvider>
+    <html lang="en" suppressHydrationWarning>
+      <body className={`${barlow.variable} ${montserrat.variable}`}>
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+          <StoreProvider>
+            {children}
+          </StoreProvider>
+        </ThemeProvider>
         <Analytics />
       </body>
     </html>
   )
 }
-
